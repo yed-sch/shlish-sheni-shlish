@@ -13,7 +13,7 @@
   --bg:#f4f7fd; --card:#ffffff; --ink:#1c2433; --muted:#667085; --line:#dde3ef;
   --tint:#d3e4ff; --navy:#2f5d8a; --navy-ink:#ffffff; --past:#eceef3; --shabbat:#e3eeff;
   --full:#c0262d; --accent:#e9822f;
-  --g-fleece:#8aa81f; --g-lathak:#2f7fc1; --g-yeshiva:#e9822f;
+  --gc0:#8aa81f; --gc1:#2f7fc1; --gc2:#e9822f; --gc3:#a24fc2; --gc4:#d6336c; --gc5:#12a594; --gc6:#b8860b; --gc7:#6b7280;
   --plate:#ffffff; --cake-a:#2f5d8a; --cake-a2:#4f82b4; --cake-b:#f08a3c; --cake-b2:#f7ad6c;
   --font-display:"Secular One","Heebo",system-ui,sans-serif; --font-body:"Heebo",system-ui,sans-serif;
   color-scheme:light;
@@ -23,7 +23,7 @@
     --bg:#10151f; --card:#171e2b; --ink:#e8ecf5; --muted:#9aa4b8; --line:#2a3447;
     --tint:#1f3350; --navy:#7fb0e6; --navy-ink:#10151f; --past:#1b2230; --shabbat:#16263d;
     --full:#ff6b72; --accent:#f09a52;
-    --g-fleece:#a9c93a; --g-lathak:#58a4e6; --g-yeshiva:#f09a52;
+    --gc0:#a9c93a; --gc1:#58a4e6; --gc2:#f09a52; --gc3:#c58be0; --gc4:#f06595; --gc5:#38d0bd; --gc6:#e0b43a; --gc7:#9aa4b8;
     --plate:#1f283a; --cake-a:#5b8fc6; --cake-a2:#86b3e3; --cake-b:#f29a52; --cake-b2:#f8bb85;
     color-scheme:dark;
   }
@@ -32,7 +32,7 @@
   --bg:#10151f; --card:#171e2b; --ink:#e8ecf5; --muted:#9aa4b8; --line:#2a3447;
   --tint:#1f3350; --navy:#7fb0e6; --navy-ink:#10151f; --past:#1b2230; --shabbat:#16263d;
   --full:#ff6b72; --accent:#f09a52;
-  --g-fleece:#a9c93a; --g-lathak:#58a4e6; --g-yeshiva:#f09a52;
+  --gc0:#a9c93a; --gc1:#58a4e6; --gc2:#f09a52; --gc3:#c58be0; --gc4:#f06595; --gc5:#38d0bd; --gc6:#e0b43a; --gc7:#9aa4b8;
   --plate:#1f283a; --cake-a:#5b8fc6; --cake-a2:#86b3e3; --cake-b:#f29a52; --cake-b2:#f8bb85;
   color-scheme:dark;
 }
@@ -118,7 +118,6 @@ h1,h2,h3{margin:0;text-wrap:balance}
     <div id="memberList" class="members" role="group" aria-label="רשימת החברים"></div>
     <p id="memberHint" class="hint"></p>
     <button class="btn small out" id="adminBtn" type="button">ניהול הרשימה (מנהל)</button>
-    <div id="adminBox" class="adminbox hidden"></div>
     <p id="loginErr" class="err" role="alert"></p>
   </div>
   <div class="chips" id="loginChips"></div>
@@ -155,7 +154,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:34px;margin:0 auto}
 .dots i{width:7px;height:7px;border-radius:50%;display:block}
 .cell.hasfull::after{content:"";position:absolute;inset-inline:10px;bottom:3px;height:3px;border-radius:3px;background:var(--full)}
-.dot-fleece{background:var(--g-fleece)}.dot-lathak{background:var(--g-lathak)}.dot-yeshiva{background:var(--g-yeshiva)}
+.c0{background:var(--gc0)}.c1{background:var(--gc1)}.c2{background:var(--gc2)}.c3{background:var(--gc3)}.c4{background:var(--gc4)}.c5{background:var(--gc5)}.c6{background:var(--gc6)}.c7{background:var(--gc7)}
 .legend{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;color:var(--muted);font-size:.85rem}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
@@ -169,10 +168,16 @@ h1,h2,h3{margin:0;text-wrap:balance}
       <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="לוגו שליש שני שליש"><use href="#cake"/></svg>
       <h1>שליש שני שליש</h1>
     </div>
+    <div style="display:flex;gap:2px">
+    <button class="iconbtn" id="adminBtn2" type="button" aria-label="ניהול">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
     <button class="iconbtn" id="logout" type="button" aria-label="החלף שם">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
     </button>
+    </div>
   </div>
+  <div id="adminBar" class="adminbar hidden"><span>מצב מנהל פעיל: אפשר לשבץ ולהסיר אנשים בכל יום</span><button id="adminExit" type="button">יציאה</button></div>
 
   <div class="hello">
     <div>
@@ -221,11 +226,26 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .gHead h4 i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;font-weight:400}
 .count.full{color:var(--full);font-weight:700}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .slot{min-height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 6px;font-weight:500;word-break:break-word;font-size:.95rem}
 .slot.empty{background:var(--bg);border:1px dashed var(--line);color:var(--muted);font-weight:400;font-size:.85rem}
 .slot.taken{background:var(--bg);border:1px solid var(--line)}
 .slot.me{background:var(--navy);color:var(--navy-ink);border-color:var(--navy);font-weight:700}
+.slot .x{margin-inline-start:6px;border:0;background:transparent;color:inherit;font-weight:700;padding:0 4px;line-height:1;opacity:.8}
+.slot .x:hover{opacity:1;color:var(--full)}
+.adm{display:flex;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
+.adm select,.panel select,.panel input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.adm select{flex:1}
+.adminbar{margin-top:10px;background:var(--navy);color:var(--navy-ink);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.92rem}
+.adminbar button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;padding:3px 10px}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,20,40,.55);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--card);width:100%;max-width:620px;max-height:90vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.panel h3{margin:0;font-size:1.1rem}
+.panel h4{margin:8px 0 0;font-size:1rem}
+.panel .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel .row input[type=text],.panel .row input[type=password]{flex:1;min-width:120px}
+.panel .grow{flex:1;min-width:0}
+.panel .top{display:flex;justify-content:space-between;align-items:center}
 .act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .gTail{display:none}
 .act .btn{padding:7px 14px}
@@ -238,18 +258,13 @@ h1,h2,h3{margin:0;text-wrap:balance}
   </button>
   <div class="body" id="sheetBody"></div>
 </div>
+<div id="adminModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="ניהול"><div class="panel" id="adminBox"></div></div>
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){
-  var CAP = 3;
-  var GARMENTS = [
-    {id:"fleece", name:"פליז של הגדוד"},
-    {id:"lathak", name:"חולצה של הלתק"},
-    {id:"yeshiva", name:"חולצה של הישיבה"}
-  ];
-  var TOTAL = GARMENTS.length * CAP;
+  var garments = [];
   var NAME_KEY = "shlish-name";
   var MONTHS_BACK = 1, MONTHS_FWD = 3, MAX_MEMBERS = 9;
 
@@ -257,6 +272,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
   var me = "";
   try { me = localStorage.getItem(NAME_KEY) || ""; } catch(e){}
   var db = null, signups = [], members = [], membersLoaded = false, adminPass = null, adminState = 'closed', askDel = null, loaded = false, sheetOpen = false;
+
+  function capOf(id){ for(var i=0;i<garments.length;i++){ if(garments[i].id===id) return garments[i].cap; } return 0; }
+  function totalCap(){ return garments.reduce(function(s,g){return s+g.cap;},0); }
 
   function pad(n){return n<10?"0"+n:""+n;}
   function dayKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
@@ -306,16 +324,17 @@ h1,h2,h3{margin:0;text-wrap:balance}
     var out = [];
     Object.keys(groups).forEach(function(k){
       groups[k].sort(function(a,b){return (a.ts-b.ts) || (a.name<b.name?-1:1);});
-      groups[k].forEach(function(e,i){ e._valid = i<CAP; if(e._valid) out.push(e); });
+      var cp = capOf(groups[k][0].garment);
+      groups[k].forEach(function(e,i){ e._valid = i<cp; if(e._valid) out.push(e); });
     });
     return {valid:out, groups:groups};
   }
 
   function renderLegend(){
     var el=$("legend"); el.textContent="";
-    GARMENTS.forEach(function(g){
+    garments.forEach(function(g){
       var s=document.createElement("span"); var i=document.createElement("i");
-      i.className="dot-"+g.id; s.appendChild(i); s.appendChild(document.createTextNode(g.name)); el.appendChild(s);
+      i.className="c"+g.color_idx; s.appendChild(i); s.appendChild(document.createTextNode(g.name)); el.appendChild(s);
     });
     var f=document.createElement("span"); var b=document.createElement("i"); b.className="bar"; f.appendChild(b); f.appendChild(document.createTextNode("בגד מלא")); el.appendChild(f);
     var sh=document.createElement("span"); var q=document.createElement("i"); q.className="sq"; sh.appendChild(q); sh.appendChild(document.createTextNode("שבת")); el.appendChild(sh);
@@ -341,7 +360,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
       var btn = document.createElement("button"); btn.type="button";
       btn.className="cell"+(past?" past":"")+(dt.getDay()===6 && !past?" shabbat":"")+(key===todayKey?" today":"")+(key===selectedDay?" sel":"");
       var list = perDay[key]||[];
-      var anyFull = GARMENTS.some(function(g){ return (v.groups[key+"|"+g.id]||[]).filter(function(e){return e._valid;}).length>=CAP; });
+      var anyFull = garments.some(function(g){ return (v.groups[key+"|"+g.id]||[]).filter(function(e){return e._valid;}).length>=g.cap; });
       if(anyFull) btn.classList.add("hasfull");
       btn.setAttribute("aria-label", weekday(dt)+" "+dt.getDate()+" "+dt.toLocaleDateString("he-IL",{month:"long"})+", "+list.length+" רשומים"+(anyFull?", יש בגד מלא":""));
       var nums=document.createElement("div"); nums.className="nums";
@@ -349,9 +368,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
       var gd=document.createElement("span"); gd.className="gd"; gd.textContent=d;
       nums.appendChild(hb); nums.appendChild(gd); btn.appendChild(nums);
       var dots=document.createElement("div"); dots.className="dots";
-      GARMENTS.forEach(function(g){
+      garments.forEach(function(g){
         list.filter(function(e){return e.garment===g.id;}).forEach(function(){
-          var i=document.createElement("i"); i.className="dot-"+g.id; dots.appendChild(i);
+          var i=document.createElement("i"); i.className="c"+g.color_idx; dots.appendChild(i);
         });
       });
       btn.appendChild(dots);
@@ -369,25 +388,33 @@ h1,h2,h3{margin:0;text-wrap:balance}
     var past = selectedDay < todayKey;
     var count = v.valid.filter(function(e){return e.day===selectedDay;}).length;
     $("sheetTitle").textContent = weekday(dt)+" · "+pad(dt.getDate())+"."+pad(dt.getMonth()+1)+"."+dt.getFullYear();
-    $("sheetSub").textContent = hebFull(dt)+" · "+count+" מתוך "+TOTAL+" רשומים";
+    $("sheetSub").textContent = hebFull(dt)+" · "+count+" מתוך "+totalCap()+" רשומים";
 
     var body=$("sheetBody"); body.textContent="";
     var myG = null;
     v.valid.forEach(function(e){ if(e.day===selectedDay && e.name===me) myG=e.garment; });
-    GARMENTS.forEach(function(g){
+    garments.forEach(function(g){
+      var CAP = g.cap;
       var list = (v.groups[selectedDay+"|"+g.id]||[]).filter(function(e){return e._valid;});
       var iAmIn = list.some(function(e){return e.name===me;});
       var full = list.length>=CAP;
       var card=document.createElement("div"); card.className="g"+(iAmIn?" mine":"");
       var head=document.createElement("div"); head.className="gHead";
-      var h4=document.createElement("h4"); var dot=document.createElement("i"); dot.className="dot-"+g.id;
+      var h4=document.createElement("h4"); var dot=document.createElement("i"); dot.className="c"+g.color_idx;
       h4.appendChild(dot); h4.appendChild(document.createTextNode(g.name));
       var cnt=document.createElement("span"); cnt.className="count"+(full?" full":""); cnt.textContent = full ? "מלא" : list.length+" מתוך "+CAP;
       h4.appendChild(cnt); head.appendChild(h4); card.appendChild(head);
       var slots=document.createElement("div"); slots.className="slots";
       for(var i=0;i<CAP;i++){
         var s=document.createElement("div");
-        if(list[i]){ s.className="slot taken"+(list[i].name===me?" me":""); s.textContent=list[i].name; }
+        if(list[i]){
+          s.className="slot taken"+(list[i].name===me?" me":""); s.appendChild(document.createTextNode(list[i].name));
+          if(adminPass){
+            var xb=document.createElement("button"); xb.type="button"; xb.className="x"; xb.textContent="✕"; xb.setAttribute("aria-label","הסר את "+list[i].name);
+            (function(nm){ xb.addEventListener("click", function(){ adminUnassign(selectedDay,g.id,nm); }); })(list[i].name);
+            s.appendChild(xb);
+          }
+        }
         else { s.className="slot empty"; s.textContent="פנוי"; }
         slots.appendChild(s);
       }
@@ -406,7 +433,17 @@ h1,h2,h3{margin:0;text-wrap:balance}
         var note = past ? "היום הזה כבר עבר" : "";
         if(note){ var h=document.createElement("span"); h.className="hint"; h.textContent=note; card.appendChild(h); }
       }
-      head.appendChild(act); body.appendChild(card);
+      head.appendChild(act);
+      if(adminPass && !past){
+        var row=document.createElement("div"); row.className="adm";
+        var sel=document.createElement("select"); sel.setAttribute("aria-label","בחר אדם לשיבוץ ב"+g.name);
+        var o0=document.createElement("option"); o0.value=""; o0.textContent="שבץ אדם…"; sel.appendChild(o0);
+        members.forEach(function(m){ if(!list.some(function(e){return e.name===m.name;})){ var o=document.createElement("option"); o.value=m.name; o.textContent=m.name; sel.appendChild(o);} });
+        var ab=document.createElement("button"); ab.type="button"; ab.className="btn small"; ab.textContent="שבץ";
+        ab.addEventListener("click", function(){ if(sel.value) adminAssign(selectedDay,g.id,sel.value); });
+        row.appendChild(sel); row.appendChild(ab); card.appendChild(row);
+      }
+      body.appendChild(card);
     });
     document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight+"px");
   }
@@ -423,7 +460,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
   function render(){
     if(!me) return;
     var v = validEntries();
-    renderHello(v); renderCalendar(v); renderSheet(v);
+    renderLegend(); renderHello(v); renderCalendar(v); renderSheet(v);
+    $("adminBar").classList.toggle("hidden", !adminPass);
   }
 
   function errText(err){
@@ -437,7 +475,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     if(day < todayKey){ toast("היום הזה כבר עבר"); return; }
     var v = validEntries();
     var cur = (v.groups[day+"|"+g]||[]).filter(function(e){return e._valid;});
-    if(cur.length>=CAP){ toast("הבגד כבר מלא ביום הזה"); return; }
+    if(cur.length>=capOf(g)){ toast("הבגד כבר מלא ביום הזה"); return; }
     db.from("shlish_signups").insert({day:day,garment:g,name:me}).then(function(r){
       if(r.error) toast(errText(r.error));
       refetch();
@@ -454,15 +492,16 @@ h1,h2,h3{margin:0;text-wrap:balance}
     if(!db) return Promise.resolve();
     return Promise.all([
       db.from("shlish_members").select("name,ts").order("ts"),
-      db.from("shlish_signups").select("day,garment,name,ts")
+      db.from("shlish_signups").select("day,garment,name,ts"),
+      db.from("shlish_garments").select("id,name,cap,color_idx,sort").order("sort")
     ]).then(function(res){
-      var mr=res[0], sr=res[1];
-      if(mr.error || sr.error){ $("status").classList.remove("hidden"); $("status").textContent="לא הצלחתי לקרוא את השיבוצים. בדוק חיבור לאינטרנט."; return; }
-      members = mr.data||[]; membersLoaded = true;
+      var mr=res[0], sr=res[1], gr=res[2];
+      if(mr.error || sr.error || gr.error){ $("status").classList.remove("hidden"); $("status").textContent="לא הצלחתי לקרוא את השיבוצים. בדוק חיבור לאינטרנט."; return; }
+      members = mr.data||[]; membersLoaded = true; garments = gr.data||[];
       signups = (sr.data||[]).map(function(x){return {day:x.day,garment:x.garment,name:x.name,ts:Number(x.ts)};});
       loaded = true; clearTimeout(timer);
       $("status").classList.add("hidden");
-      renderMembers(); render();
+      renderMembers(); renderChips(); render(); if(adminState==="panel") renderAdmin();
     }).catch(function(){ $("status").classList.remove("hidden"); $("status").textContent="לא הצלחתי לקרוא את השיבוצים. בדוק חיבור לאינטרנט."; });
   }
 
@@ -486,10 +525,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
     if(!membersLoaded) hint.textContent="טוען את הרשימה…";
     else if(!members.length) hint.textContent="הרשימה ריקה. המנהל צריך להוסיף את השמות דרך ניהול הרשימה.";
     else hint.textContent = members.length+" מתוך "+MAX_MEMBERS+" בחבורה. לחץ על השם שלך כדי להיכנס.";
-    if(adminState==="panel") renderAdmin();
   }
 
-  var MSG = {bad_password:"סיסמה שגויה.", locked:"יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.", too_short:"הסיסמה קצרה מדי (לפחות 6 תווים).", members_full:"הרשימה מלאה ("+MAX_MEMBERS+" שמות). הסר שם לפני הוספה.", bad_name:"שם חייב להכיל 2 עד 20 תווים.", already_set:"כבר הוגדרה סיסמה. רענן את הדף.", not_set:"עדיין לא הוגדרה סיסמה."};
+  var MSG = {bad_password:"סיסמה שגויה.", locked:"יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.", too_short:"הסיסמה קצרה מדי (לפחות 6 תווים).", members_full:"הרשימה מלאה ("+MAX_MEMBERS+" שמות). הסר שם לפני הוספה.", bad_name:"השם חייב להכיל 2 עד 30 תווים (לחבר: עד 20).", already_set:"כבר הוגדרה סיסמה. רענן את הדף.", not_set:"עדיין לא הוגדרה סיסמה.", garment_full:"הבגד מלא ביום הזה.", day_past:"אי אפשר לשנות יום שעבר.", bad_cap:"מספר המקומות חייב להיות בין 1 ל־9.", too_many_garments:"אפשר עד 8 בגדים.", name_exists:"כבר יש בגד בשם הזה.", cap_below_count:"יש יום שבו כבר רשומים יותר אנשים. הסר אנשים קודם.", last_garment:"אי אפשר למחוק את הבגד האחרון.", no_such_member:"השם לא ברשימה.", bad_garment:"הבגד לא קיים.", error:"הפעולה נכשלה, נסה שוב."};
   function rpc(fn, args){
     return db.rpc(fn, args).then(function(r){
       if(r.error) return "error";
@@ -502,25 +540,52 @@ h1,h2,h3{margin:0;text-wrap:balance}
     (kids||[]).forEach(function(c){ e.appendChild(c); });
     return e;
   }
+  function adminAssign(day,g,name){
+    rpc("shlish_admin_assign",{p_pass:adminPass,p_day:day,p_garment:g,p_name:name}).then(function(r){
+      if(r!=="ok") toast(MSG[r]||MSG.error);
+      refetch();
+    });
+  }
+  function adminUnassign(day,g,name){
+    rpc("shlish_admin_unassign",{p_pass:adminPass,p_day:day,p_garment:g,p_name:name}).then(function(r){
+      if(r!=="ok") toast(MSG[r]||MSG.error);
+      refetch();
+    });
+  }
+  function closeAdmin(){ adminState="closed"; askDel=null; $("adminModal").classList.add("hidden"); }
+  function openAdmin(){
+    if(!db){ toast("אין חיבור לשרת. רענן את הדף."); return; }
+    $("adminModal").classList.remove("hidden");
+    if(adminPass){ adminState="panel"; renderAdmin(); return; }
+    adminState="loading"; renderAdmin();
+    rpc("shlish_admin_status",{}).then(function(r){
+      if(r==="error"){ closeAdmin(); toast("אין חיבור לשרת. נסה שוב."); return; }
+      adminState = r===true ? "login" : "setup"; renderAdmin();
+    });
+  }
+  function head(title){
+    var cl=el("button",{type:"button","class":"btn small out",text:"סגור"});
+    cl.addEventListener("click", closeAdmin);
+    return el("div",{"class":"top"},[el("h3",{text:title}),cl]);
+  }
   function renderAdmin(){
     var box=$("adminBox"); box.textContent="";
-    if(adminState==="closed"){ box.classList.add("hidden"); $("adminBtn").textContent="ניהול הרשימה (מנהל)"; return; }
-    box.classList.remove("hidden"); $("adminBtn").textContent="סגור ניהול";
     var err=el("p",{"class":"err",role:"alert"});
+    if(adminState==="loading"){ box.appendChild(head("ניהול")); box.appendChild(el("p",{"class":"hint",text:"טוען…"})); return; }
     if(adminState==="login"){
       var pw=el("input",{type:"password",id:"admPw",placeholder:"סיסמת מנהל",autocomplete:"current-password","aria-label":"סיסמת מנהל"});
       var go=el("button",{type:"button","class":"btn small",text:"כניסה"});
-      function doLogin(){
+      var doLogin=function(){
         var p=pw.value; if(!p) return; go.disabled=true; err.textContent="";
         rpc("shlish_admin_login",{p_pass:p}).then(function(r){
           go.disabled=false;
-          if(r==="ok"){ adminPass=p; adminState="panel"; renderAdmin(); }
-          else err.textContent = MSG[r] || "הפעולה נכשלה, נסה שוב.";
+          if(r==="ok"){ adminPass=p; adminState="panel"; renderAdmin(); render(); }
+          else err.textContent = MSG[r] || MSG.error;
         });
-      }
+      };
       go.addEventListener("click", doLogin);
       pw.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doLogin(); } });
-      box.appendChild(el("h3",{text:"כניסת מנהל"}));
+      box.appendChild(head("כניסת מנהל"));
       box.appendChild(el("div",{"class":"row"},[pw,go])); box.appendChild(err);
       setTimeout(function(){pw.focus();},0);
     } else if(adminState==="setup"){
@@ -534,27 +599,71 @@ h1,h2,h3{margin:0;text-wrap:balance}
         sv.disabled=true;
         rpc("shlish_admin_setup",{p_pass:p1.value}).then(function(r){
           sv.disabled=false;
-          if(r==="ok"){ adminPass=p1.value; adminState="panel"; renderAdmin(); }
-          else err.textContent = MSG[r] || "הפעולה נכשלה, נסה שוב.";
+          if(r==="ok"){ adminPass=p1.value; adminState="panel"; renderAdmin(); render(); }
+          else err.textContent = MSG[r] || MSG.error;
         });
       });
-      box.appendChild(el("h3",{text:"קביעת סיסמת מנהל"}));
-      box.appendChild(el("p",{"class":"hint",text:"עדיין לא הוגדרה סיסמה. מי שקובע אותה ראשון הוא המנהל, ולכן עשה זאת לפני ששולחים את הקישור לאחרים."}));
+      box.appendChild(head("קביעת סיסמת מנהל"));
+      box.appendChild(el("p",{"class":"hint",text:"עדיין לא הוגדרה סיסמה. מי שקובע אותה ראשון הוא המנהל."}));
       box.appendChild(p1); box.appendChild(p2); box.appendChild(sv); box.appendChild(err);
     } else if(adminState==="panel"){
-      box.appendChild(el("h3",{text:"ניהול הרשימה"}));
-      members.forEach(function(m){
-        var rm=el("button",{type:"button","class":"btn small out",text:"הסר"});
-        if(askDel===m.name){ rm.textContent="בטוח? הסר"; rm.classList.add("ask"); }
+      box.appendChild(head("ניהול"));
+      box.appendChild(el("p",{"class":"hint",text:"לשיבוץ והסרה של אנשים: סגור את החלון, בחר יום בלוח, ובכל בגד יש כפתורי מנהל."}));
+
+      /* בגדים */
+      box.appendChild(el("h4",{text:"בגדים"}));
+      garments.forEach(function(g){
+        var nm=el("input",{type:"text",maxlength:"30","aria-label":"שם הבגד",value:g.name,"class":"grow"});
+        var cp=el("select",{"aria-label":"מספר מקומות"});
+        for(var n=1;n<=9;n++){ var o=el("option",{value:""+n,text:n+" מקומות"}); if(n===g.cap) o.setAttribute("selected","selected"); cp.appendChild(o); }
+        var sv=el("button",{type:"button","class":"btn small",text:"שמור"});
+        sv.addEventListener("click", function(){
+          err.textContent=""; sv.disabled=true;
+          rpc("shlish_admin_garment_update",{p_pass:adminPass,p_id:g.id,p_name:nm.value,p_cap:parseInt(cp.value,10)}).then(function(r){
+            sv.disabled=false; err.textContent = r==="ok" ? "נשמר." : (MSG[r]||MSG.error); refetch();
+          });
+        });
+        var rm=el("button",{type:"button","class":"btn small out",text:askDel==="g:"+g.id?"בטוח? מוחק גם הרשמות":"הסר"});
+        if(askDel==="g:"+g.id) rm.classList.add("ask");
         rm.addEventListener("click", function(){
-          if(askDel!==m.name){ askDel=m.name; renderAdmin(); return; }
+          if(askDel!=="g:"+g.id){ askDel="g:"+g.id; renderAdmin(); return; }
+          askDel=null;
+          rpc("shlish_admin_garment_remove",{p_pass:adminPass,p_id:g.id}).then(function(r){
+            if(r!=="ok") err.textContent=MSG[r]||MSG.error; refetch();
+          });
+        });
+        var dot=el("i",{"class":"c"+g.color_idx,style:"width:12px;height:12px;border-radius:50%;display:inline-block;flex:none"});
+        box.appendChild(el("div",{"class":"row"},[dot,nm,cp,sv,rm]));
+      });
+      var gn=el("input",{type:"text",maxlength:"30",placeholder:"בגד חדש, למשל: חולצת פורים","aria-label":"שם בגד חדש","class":"grow"});
+      var gc=el("select",{"aria-label":"מספר מקומות לבגד חדש"});
+      for(var k=1;k<=9;k++){ var oo=el("option",{value:""+k,text:k+" מקומות"}); if(k===3) oo.setAttribute("selected","selected"); gc.appendChild(oo); }
+      var ga=el("button",{type:"button","class":"btn small",text:"הוסף בגד"});
+      ga.addEventListener("click", function(){
+        var n=gn.value.replace(/\s+/g," ").trim(); if(!n) return;
+        err.textContent=""; ga.disabled=true;
+        rpc("shlish_admin_garment_add",{p_pass:adminPass,p_name:n,p_cap:parseInt(gc.value,10)}).then(function(r){
+          ga.disabled=false;
+          if(r==="ok"){ gn.value=""; refetch(); } else err.textContent=MSG[r]||MSG.error;
+        });
+      });
+      box.appendChild(el("div",{"class":"row"},[gn,gc,ga]));
+      box.appendChild(el("p",{"class":"hint",text:"המספר הוא כמה אנשים יכולים ללבוש את הבגד באותו יום. אי אפשר להוריד אותו מתחת למספר הרשומים הגבוה ביותר שיש כבר ביום כלשהו."}));
+
+      /* חברים */
+      box.appendChild(el("h4",{text:"חברים"}));
+      members.forEach(function(m){
+        var rm=el("button",{type:"button","class":"btn small out",text:askDel==="m:"+m.name?"בטוח? הסר":"הסר"});
+        if(askDel==="m:"+m.name) rm.classList.add("ask");
+        rm.addEventListener("click", function(){
+          if(askDel!=="m:"+m.name){ askDel="m:"+m.name; renderAdmin(); return; }
           askDel=null; rm.disabled=true;
           rpc("shlish_admin_remove",{p_pass:adminPass,p_name:m.name}).then(function(r){
-            if(r!=="ok") err.textContent = MSG[r] || "המחיקה נכשלה, נסה שוב.";
+            if(r!=="ok") err.textContent = MSG[r] || MSG.error;
             refetch();
           });
         });
-        box.appendChild(el("div",{"class":"mrow"},[el("span",{text:m.name}),rm]));
+        box.appendChild(el("div",{"class":"row"},[el("span",{"class":"grow",text:m.name}),rm]));
       });
       var nn=el("input",{type:"text",maxlength:"20",placeholder:"שם חדש","aria-label":"שם חדש",autocomplete:"off"});
       var ad=el("button",{type:"button","class":"btn small",text:"הוסף"});
@@ -563,11 +672,14 @@ h1,h2,h3{margin:0;text-wrap:balance}
         err.textContent=""; ad.disabled=true;
         rpc("shlish_admin_add",{p_pass:adminPass,p_name:n}).then(function(r){
           ad.disabled=false;
-          if(r==="ok"){ nn.value=""; refetch(); } else err.textContent = MSG[r] || "ההוספה נכשלה, נסה שוב.";
+          if(r==="ok"){ nn.value=""; refetch(); } else err.textContent = MSG[r] || MSG.error;
         });
       });
       nn.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); ad.click(); } });
       box.appendChild(el("div",{"class":"row"},[nn,ad]));
+
+      /* סיסמה */
+      box.appendChild(el("h4",{text:"החלפת סיסמה"}));
       var op=el("input",{type:"password",placeholder:"סיסמה נוכחית",autocomplete:"current-password","aria-label":"סיסמה נוכחית"});
       var np=el("input",{type:"password",placeholder:"סיסמה חדשה",autocomplete:"new-password","aria-label":"סיסמה חדשה"});
       var ch=el("button",{type:"button","class":"btn small out",text:"החלף סיסמה"});
@@ -575,29 +687,22 @@ h1,h2,h3{margin:0;text-wrap:balance}
         err.textContent=""; if(!op.value||!np.value) return;
         rpc("shlish_admin_change",{p_old:op.value,p_new:np.value}).then(function(r){
           if(r==="ok"){ adminPass=np.value; op.value=""; np.value=""; err.textContent="הסיסמה הוחלפה."; }
-          else err.textContent = MSG[r] || "ההחלפה נכשלה.";
+          else err.textContent = MSG[r] || MSG.error;
         });
       });
-      box.appendChild(el("p",{"class":"hint",text:"החלפת סיסמה"}));
-      box.appendChild(el("div",{"class":"row"},[op,np])); box.appendChild(ch);
+      box.appendChild(el("div",{"class":"row"},[op,np,ch]));
       box.appendChild(err);
     }
   }
-  $("adminBtn").addEventListener("click", function(){
-    if(adminState!=="closed"){ adminState="closed"; adminPass=null; askDel=null; renderAdmin(); return; }
-    if(!db){ $("loginErr").textContent="אין חיבור לשרת. רענן את הדף."; return; }
-    $("loginErr").textContent="";
-    rpc("shlish_admin_status",{}).then(function(r){
-      if(r==="error"){ $("loginErr").textContent="אין חיבור לשרת. נסה שוב."; return; }
-      adminState = r===true ? "login" : "setup"; renderAdmin();
-    });
-  });
+  $("adminBtn").addEventListener("click", openAdmin);
+  $("adminBtn2").addEventListener("click", openAdmin);
+  $("adminExit").addEventListener("click", function(){ adminPass=null; closeAdmin(); render(); });
+  $("adminModal").addEventListener("click", function(e){ if(e.target===$("adminModal")) closeAdmin(); });
 
   function loginAs(n){
     me=n;
     try{ localStorage.setItem(NAME_KEY, me); }catch(e){}
     $("loginErr").textContent="";
-    adminState="closed"; adminPass=null;
     showApp();
   }
   $("logout").addEventListener("click", function(){
@@ -609,8 +714,10 @@ h1,h2,h3{margin:0;text-wrap:balance}
   $("nextM").addEventListener("click", function(){ if(viewMonth<maxMonth){ viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+1,1,12); render(); } });
   window.addEventListener("resize", function(){ if(me) render(); });
 
-  var chips=$("loginChips");
-  GARMENTS.forEach(function(g){ var s=document.createElement("span"); var i=document.createElement("i"); i.className="dot-"+g.id; s.appendChild(i); s.appendChild(document.createTextNode(g.name)); chips.appendChild(s); });
+  function renderChips(){
+    var chips=$("loginChips"); chips.textContent="";
+    garments.forEach(function(g){ var s=document.createElement("span"); var i=document.createElement("i"); i.className="c"+g.color_idx; s.appendChild(i); s.appendChild(document.createTextNode(g.name+" · עד "+g.cap)); chips.appendChild(s); });
+  }
   renderLegend();
   if(me) showApp(); else showLogin();
 
@@ -622,7 +729,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
     db = window.supabase.createClient("https://erncawvtrfgwzzheqgwp.supabase.co","sb_publishable__6Xum3G5INSZa6yA_5U4og_fhM0HYK6");
     refetch();
     db.channel("shlish").on("postgres_changes",{event:"*",schema:"public",table:"shlish_signups"},refetch)
-      .on("postgres_changes",{event:"*",schema:"public",table:"shlish_members"},refetch).subscribe();
+      .on("postgres_changes",{event:"*",schema:"public",table:"shlish_members"},refetch)
+      .on("postgres_changes",{event:"*",schema:"public",table:"shlish_garments"},refetch).subscribe();
     setInterval(refetch, 20000);
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) refetch(); });
   }catch(e){
