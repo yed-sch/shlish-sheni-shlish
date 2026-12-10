@@ -98,8 +98,13 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .mbtn:hover{border-color:var(--navy)}
 .members.edit .mbtn{border-style:dashed}
 .mbtn.ask{background:var(--full);color:#fff;border-color:var(--full)}
-.addrow{display:flex;gap:8px}
-.addrow input{flex:1;min-width:0;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.adminbox{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.adminbox h3{margin:0;font-size:1.05rem}
+.adminbox .row{display:flex;gap:8px}
+.adminbox input{flex:1;min-width:0;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px}
+.mrow .btn{padding:6px 12px}
+.mrow .btn.ask{background:var(--full);color:#fff;border-color:var(--full)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
 .chips i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -112,11 +117,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
     <p class="lbl">מי אתה?</p>
     <div id="memberList" class="members" role="group" aria-label="רשימת החברים"></div>
     <p id="memberHint" class="hint"></p>
-    <form id="addForm" class="addrow">
-      <input id="nameInput" autocomplete="off" maxlength="20" placeholder="לא ברשימה? כתוב שם חדש" aria-label="שם חדש">
-      <button class="btn small" type="submit">הוסף</button>
-    </form>
-    <button class="btn small out" id="editList" type="button">ערוך רשימה</button>
+    <button class="btn small out" id="adminBtn" type="button">ניהול הרשימה (מנהל)</button>
+    <div id="adminBox" class="adminbox hidden"></div>
     <p id="loginErr" class="err" role="alert"></p>
   </div>
   <div class="chips" id="loginChips"></div>
@@ -254,7 +256,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
   var $ = function(id){return document.getElementById(id);};
   var me = "";
   try { me = localStorage.getItem(NAME_KEY) || ""; } catch(e){}
-  var db = null, signups = [], members = [], membersLoaded = false, editMode = false, askDel = null, loaded = false, sheetOpen = false;
+  var db = null, signups = [], members = [], membersLoaded = false, adminPass = null, adminState = 'closed', askDel = null, loaded = false, sheetOpen = false;
 
   function pad(n){return n<10?"0"+n:""+n;}
   function dayKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
@@ -473,49 +475,131 @@ h1,h2,h3{margin:0;text-wrap:balance}
     $("login").classList.remove("hidden"); renderMembers();
   }
 
-  function loginAs(n){
-    me=n;
-    try{ localStorage.setItem(NAME_KEY, me); }catch(e){}
-    $("loginErr").textContent="";
-    showApp();
-  }
   function renderMembers(){
     var box=$("memberList"); box.textContent="";
-    box.classList.toggle("edit", editMode);
-    $("editList").textContent = editMode ? "סיום עריכה" : "ערוך רשימה";
     members.forEach(function(m){
-      var b=document.createElement("button"); b.type="button"; b.className="mbtn";
-      var askThis = editMode && askDel===m.name;
-      if(askThis) b.classList.add("ask");
-      b.textContent = askThis ? "למחוק את "+m.name+"?" : (editMode ? "✕ "+m.name : m.name);
-      b.addEventListener("click", function(){
-        if(!editMode){ loginAs(m.name); return; }
-        if(askDel===m.name){
-          askDel=null;
-          if(db) db.from("shlish_members").delete().eq("name",m.name).then(function(r){ if(r.error) $("loginErr").textContent="המחיקה נכשלה, נסה שוב."; refetch(); });
-        } else { askDel=m.name; renderMembers(); }
-      });
+      var b=document.createElement("button"); b.type="button"; b.className="mbtn"; b.textContent=m.name;
+      b.addEventListener("click", function(){ loginAs(m.name); });
       box.appendChild(b);
     });
     var hint=$("memberHint");
     if(!membersLoaded) hint.textContent="טוען את הרשימה…";
-    else if(!members.length) hint.textContent="הרשימה ריקה. הוסף את השם הראשון למטה.";
+    else if(!members.length) hint.textContent="הרשימה ריקה. המנהל צריך להוסיף את השמות דרך ניהול הרשימה.";
     else hint.textContent = members.length+" מתוך "+MAX_MEMBERS+" בחבורה. לחץ על השם שלך כדי להיכנס.";
+    if(adminState==="panel") renderAdmin();
   }
-  $("addForm").addEventListener("submit", function(ev){
-    ev.preventDefault();
-    var n = $("nameInput").value.replace(/\s+/g," ").trim();
-    if(n.length<2){ $("loginErr").textContent="כתוב שם של שני תווים לפחות."; return; }
-    var exists = members.filter(function(m){return m.name===n;})[0];
-    if(exists){ $("nameInput").value=""; loginAs(n); return; }
-    if(members.length>=MAX_MEMBERS){ $("loginErr").textContent="הרשימה מלאה ("+MAX_MEMBERS+" שמות). מחק שם דרך \"ערוך רשימה\" ואז הוסף."; return; }
-    if(!db){ $("loginErr").textContent="אין חיבור לרשימה. רענן את הדף."; return; }
-    db.from("shlish_members").insert({name:n}).then(function(r){
-      if(r.error){ $("loginErr").textContent = (r.error.message||"").indexOf("members_full")>=0 ? "הרשימה מלאה ("+MAX_MEMBERS+" שמות). מחק שם דרך \"ערוך רשימה\"." : "ההוספה נכשלה, נסה שוב."; return; }
-      $("nameInput").value=""; refetch(); loginAs(n);
+
+  var MSG = {bad_password:"סיסמה שגויה.", locked:"יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.", too_short:"הסיסמה קצרה מדי (לפחות 6 תווים).", members_full:"הרשימה מלאה ("+MAX_MEMBERS+" שמות). הסר שם לפני הוספה.", bad_name:"שם חייב להכיל 2 עד 20 תווים.", already_set:"כבר הוגדרה סיסמה. רענן את הדף.", not_set:"עדיין לא הוגדרה סיסמה."};
+  function rpc(fn, args){
+    return db.rpc(fn, args).then(function(r){
+      if(r.error) return "error";
+      return r.data;
+    }).catch(function(){ return "error"; });
+  }
+  function el(tag, props, kids){
+    var e=document.createElement(tag);
+    Object.keys(props||{}).forEach(function(k){ if(k==="text") e.textContent=props[k]; else e.setAttribute(k, props[k]); });
+    (kids||[]).forEach(function(c){ e.appendChild(c); });
+    return e;
+  }
+  function renderAdmin(){
+    var box=$("adminBox"); box.textContent="";
+    if(adminState==="closed"){ box.classList.add("hidden"); $("adminBtn").textContent="ניהול הרשימה (מנהל)"; return; }
+    box.classList.remove("hidden"); $("adminBtn").textContent="סגור ניהול";
+    var err=el("p",{"class":"err",role:"alert"});
+    if(adminState==="login"){
+      var pw=el("input",{type:"password",id:"admPw",placeholder:"סיסמת מנהל",autocomplete:"current-password","aria-label":"סיסמת מנהל"});
+      var go=el("button",{type:"button","class":"btn small",text:"כניסה"});
+      function doLogin(){
+        var p=pw.value; if(!p) return; go.disabled=true; err.textContent="";
+        rpc("shlish_admin_login",{p_pass:p}).then(function(r){
+          go.disabled=false;
+          if(r==="ok"){ adminPass=p; adminState="panel"; renderAdmin(); }
+          else err.textContent = MSG[r] || "הפעולה נכשלה, נסה שוב.";
+        });
+      }
+      go.addEventListener("click", doLogin);
+      pw.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); doLogin(); } });
+      box.appendChild(el("h3",{text:"כניסת מנהל"}));
+      box.appendChild(el("div",{"class":"row"},[pw,go])); box.appendChild(err);
+      setTimeout(function(){pw.focus();},0);
+    } else if(adminState==="setup"){
+      var p1=el("input",{type:"password",placeholder:"סיסמה חדשה (לפחות 6 תווים)",autocomplete:"new-password","aria-label":"סיסמה חדשה"});
+      var p2=el("input",{type:"password",placeholder:"הקלד שוב את הסיסמה",autocomplete:"new-password","aria-label":"אימות סיסמה"});
+      var sv=el("button",{type:"button","class":"btn small",text:"קבע סיסמה"});
+      sv.addEventListener("click", function(){
+        err.textContent="";
+        if(p1.value.length<6){ err.textContent=MSG.too_short; return; }
+        if(p1.value!==p2.value){ err.textContent="הסיסמאות לא זהות."; return; }
+        sv.disabled=true;
+        rpc("shlish_admin_setup",{p_pass:p1.value}).then(function(r){
+          sv.disabled=false;
+          if(r==="ok"){ adminPass=p1.value; adminState="panel"; renderAdmin(); }
+          else err.textContent = MSG[r] || "הפעולה נכשלה, נסה שוב.";
+        });
+      });
+      box.appendChild(el("h3",{text:"קביעת סיסמת מנהל"}));
+      box.appendChild(el("p",{"class":"hint",text:"עדיין לא הוגדרה סיסמה. מי שקובע אותה ראשון הוא המנהל, ולכן עשה זאת לפני ששולחים את הקישור לאחרים."}));
+      box.appendChild(p1); box.appendChild(p2); box.appendChild(sv); box.appendChild(err);
+    } else if(adminState==="panel"){
+      box.appendChild(el("h3",{text:"ניהול הרשימה"}));
+      members.forEach(function(m){
+        var rm=el("button",{type:"button","class":"btn small out",text:"הסר"});
+        if(askDel===m.name){ rm.textContent="בטוח? הסר"; rm.classList.add("ask"); }
+        rm.addEventListener("click", function(){
+          if(askDel!==m.name){ askDel=m.name; renderAdmin(); return; }
+          askDel=null; rm.disabled=true;
+          rpc("shlish_admin_remove",{p_pass:adminPass,p_name:m.name}).then(function(r){
+            if(r!=="ok") err.textContent = MSG[r] || "המחיקה נכשלה, נסה שוב.";
+            refetch();
+          });
+        });
+        box.appendChild(el("div",{"class":"mrow"},[el("span",{text:m.name}),rm]));
+      });
+      var nn=el("input",{type:"text",maxlength:"20",placeholder:"שם חדש","aria-label":"שם חדש",autocomplete:"off"});
+      var ad=el("button",{type:"button","class":"btn small",text:"הוסף"});
+      ad.addEventListener("click", function(){
+        var n=nn.value.replace(/\s+/g," ").trim(); if(!n) return;
+        err.textContent=""; ad.disabled=true;
+        rpc("shlish_admin_add",{p_pass:adminPass,p_name:n}).then(function(r){
+          ad.disabled=false;
+          if(r==="ok"){ nn.value=""; refetch(); } else err.textContent = MSG[r] || "ההוספה נכשלה, נסה שוב.";
+        });
+      });
+      nn.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); ad.click(); } });
+      box.appendChild(el("div",{"class":"row"},[nn,ad]));
+      var op=el("input",{type:"password",placeholder:"סיסמה נוכחית",autocomplete:"current-password","aria-label":"סיסמה נוכחית"});
+      var np=el("input",{type:"password",placeholder:"סיסמה חדשה",autocomplete:"new-password","aria-label":"סיסמה חדשה"});
+      var ch=el("button",{type:"button","class":"btn small out",text:"החלף סיסמה"});
+      ch.addEventListener("click", function(){
+        err.textContent=""; if(!op.value||!np.value) return;
+        rpc("shlish_admin_change",{p_old:op.value,p_new:np.value}).then(function(r){
+          if(r==="ok"){ adminPass=np.value; op.value=""; np.value=""; err.textContent="הסיסמה הוחלפה."; }
+          else err.textContent = MSG[r] || "ההחלפה נכשלה.";
+        });
+      });
+      box.appendChild(el("p",{"class":"hint",text:"החלפת סיסמה"}));
+      box.appendChild(el("div",{"class":"row"},[op,np])); box.appendChild(ch);
+      box.appendChild(err);
+    }
+  }
+  $("adminBtn").addEventListener("click", function(){
+    if(adminState!=="closed"){ adminState="closed"; adminPass=null; askDel=null; renderAdmin(); return; }
+    if(!db){ $("loginErr").textContent="אין חיבור לשרת. רענן את הדף."; return; }
+    $("loginErr").textContent="";
+    rpc("shlish_admin_status",{}).then(function(r){
+      if(r==="error"){ $("loginErr").textContent="אין חיבור לשרת. נסה שוב."; return; }
+      adminState = r===true ? "login" : "setup"; renderAdmin();
     });
   });
-  $("editList").addEventListener("click", function(){ editMode=!editMode; askDel=null; renderMembers(); });
+
+  function loginAs(n){
+    me=n;
+    try{ localStorage.setItem(NAME_KEY, me); }catch(e){}
+    $("loginErr").textContent="";
+    adminState="closed"; adminPass=null;
+    showApp();
+  }
   $("logout").addEventListener("click", function(){
     try{ localStorage.removeItem(NAME_KEY); }catch(e){}
     me=""; showLogin();
