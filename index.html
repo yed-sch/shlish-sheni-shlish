@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שליש שני שליש</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* פריסה: כותרת עם לוגו, כרטיס ברכה, לוח חודשי, ודף תחתון עם פרטי היום הנבחר */
+:root{
+  --bg:#f4f7fd; --card:#ffffff; --ink:#1c2433; --muted:#667085; --line:#dde3ef;
+  --tint:#d3e4ff; --navy:#2f5d8a; --navy-ink:#ffffff; --past:#eceef3; --shabbat:#e3eeff;
+  --full:#c0262d; --accent:#e9822f;
+  --g-fleece:#8aa81f; --g-lathak:#2f7fc1; --g-yeshiva:#e9822f;
+  --plate:#ffffff; --cake-a:#2f5d8a; --cake-a2:#4f82b4; --cake-b:#f08a3c; --cake-b2:#f7ad6c;
+  --font-display:"Secular One","Heebo",system-ui,sans-serif; --font-body:"Heebo",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151f; --card:#171e2b; --ink:#e8ecf5; --muted:#9aa4b8; --line:#2a3447;
+    --tint:#1f3350; --navy:#7fb0e6; --navy-ink:#10151f; --past:#1b2230; --shabbat:#16263d;
+    --full:#ff6b72; --accent:#f09a52;
+    --g-fleece:#a9c93a; --g-lathak:#58a4e6; --g-yeshiva:#f09a52;
+    --plate:#1f283a; --cake-a:#5b8fc6; --cake-a2:#86b3e3; --cake-b:#f29a52; --cake-b2:#f8bb85;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151f; --card:#171e2b; --ink:#e8ecf5; --muted:#9aa4b8; --line:#2a3447;
+  --tint:#1f3350; --navy:#7fb0e6; --navy-ink:#10151f; --past:#1b2230; --shabbat:#16263d;
+  --full:#ff6b72; --accent:#f09a52;
+  --g-fleece:#a9c93a; --g-lathak:#58a4e6; --g-yeshiva:#f09a52;
+  --plate:#1f283a; --cake-a:#5b8fc6; --cake-a2:#86b3e3; --cake-b:#f29a52; --cake-b2:#f8bb85;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:620px;width:100%;margin:0 auto;overflow-x:clip;padding:16px 16px calc(var(--sheet-h,130px) + 24px)}
+h1,h2,h3{margin:0;text-wrap:balance}
+.logo{width:48px;height:48px;flex:none;filter:drop-shadow(0 2px 3px rgba(20,40,80,.18))}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="cake" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="47" fill="var(--plate)" stroke="var(--line)" stroke-width="2"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="1" opacity=".7"/>
+      <path d="M50 50 L79.44 67 A34 34 0 1 1 50 16 Z" fill="#000" opacity=".14" transform="translate(0 2.5)"/>
+      <path d="M50 50 L79.44 67 A34 34 0 1 1 50 16 Z" fill="var(--cake-a)"/>
+      <path d="M50 50 L79.44 67 A34 34 0 1 1 50 16 Z" fill="var(--cake-a2)" transform="translate(50 50) scale(.76) translate(-50 -50)"/>
+      <g fill="#fff" opacity=".85">
+        <circle cx="30" cy="40" r="1.8"/><circle cx="38" cy="66" r="1.8"/><circle cx="52" cy="76" r="1.8"/>
+        <circle cx="26" cy="56" r="1.8"/><circle cx="42" cy="30" r="1.8"/><circle cx="58" cy="82" r="0"/>
+      </g>
+      <g transform="translate(5.2 -3)">
+        <path d="M50 50 L50 16 A34 34 0 0 1 79.44 67 Z" fill="#000" opacity=".16" transform="translate(0 2.5)"/>
+        <path d="M50 50 L50 16 A34 34 0 0 1 79.44 67 Z" fill="var(--cake-b)"/>
+        <path d="M50 50 L50 16 A34 34 0 0 1 79.44 67 Z" fill="var(--cake-b2)" transform="translate(50 50) scale(.76) translate(-50 -50)"/>
+        <circle cx="68" cy="40" r="4.6" fill="#d2272f"/>
+        <circle cx="66.6" cy="38.4" r="1.4" fill="#fff" opacity=".85"/>
+        <path d="M68 35.6 q1.6 -4 4.6 -4.6" fill="none" stroke="#3b7a2a" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<style>
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-family:var(--font-display);font-weight:400;font-size:1.45rem;line-height:1.1}
+.login{margin-top:28px}
+.login .big{width:132px;height:132px;display:block;margin:18px auto 6px;filter:drop-shadow(0 6px 10px rgba(20,40,80,.2))}
+.login h1{font-family:var(--font-display);font-weight:400;font-size:2.1rem;text-align:center;line-height:1.1}
+.login .sub{color:var(--muted);text-align:center;margin:6px 0 20px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.form label{font-weight:700}
+.form input{font:inherit;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.btn{background:var(--navy);color:var(--navy-ink);border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:9px 14px;font-size:.95rem}
+.btn.out{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--full);min-height:1.4em;margin:0;font-size:.92rem}
+.lbl{margin:0;font-weight:700}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.mbtn{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 8px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;word-break:break-word}
+.mbtn:hover{border-color:var(--navy)}
+.members.edit .mbtn{border-style:dashed}
+.mbtn.ask{background:var(--full);color:#fff;border-color:var(--full)}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1;min-width:0;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+.chips i{width:9px;height:9px;border-radius:50%;display:inline-block}
+</style>
+<section id="login" class="login hidden">
+  <svg class="big" viewBox="0 0 100 100" role="img" aria-label="עוגה שחולקה לשליש ולשני שלישים"><use href="#cake"/></svg>
+  <h1>שליש שני שליש</h1>
+  <p class="sub">שלושה לובשים, שישה מחכים לתורם.</p>
+  <div class="form">
+    <p class="lbl">מי אתה?</p>
+    <div id="memberList" class="members" role="group" aria-label="רשימת החברים"></div>
+    <p id="memberHint" class="hint"></p>
+    <form id="addForm" class="addrow">
+      <input id="nameInput" autocomplete="off" maxlength="20" placeholder="לא ברשימה? כתוב שם חדש" aria-label="שם חדש">
+      <button class="btn small" type="submit">הוסף</button>
+    </form>
+    <button class="btn small out" id="editList" type="button">ערוך רשימה</button>
+    <p id="loginErr" class="err" role="alert"></p>
+  </div>
+  <div class="chips" id="loginChips"></div>
+</section>
+
+<style>
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.iconbtn{background:transparent;border:0;padding:8px;border-radius:10px;color:var(--ink);display:inline-flex}
+.iconbtn:hover{background:var(--tint)}
+.hello{margin-top:14px;background:var(--tint);border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hello h2{font-size:1.2rem;font-weight:700}
+.hello p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.status{margin:12px 2px 0;color:var(--muted);font-size:.95rem}
+.monthbar{margin-top:22px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.monthbar h2{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.monthbar p{margin:0;color:var(--muted);font-size:.92rem}
+.nav{display:flex;gap:6px}
+.nav button{background:transparent;border:0;border-radius:10px;padding:8px;color:var(--ink);display:inline-flex}
+.nav button:disabled{opacity:.28;cursor:not-allowed}
+.nav button:not(:disabled):hover{background:var(--tint)}
+.dows,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dows>span,.grid>*{min-width:0}
+.dows{margin-top:14px;text-align:center;color:var(--muted);font-size:.92rem}
+.grid{margin-top:8px}
+.cell{width:100%;position:relative;overflow:hidden;min-height:66px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px 6px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:start}
+.cell.blank{visibility:hidden;border:0;background:none}
+.cell.past{background:var(--past);border-color:transparent;color:var(--muted)}
+.cell.shabbat{background:var(--shabbat);border-color:transparent}
+.cell.sel{border:2px solid var(--navy);padding:5px 5px 7px}
+.cell .nums{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-variant-numeric:tabular-nums;gap:2px}
+.cell .heb{color:var(--muted);font-size:.8rem}
+.cell .gd{min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:500;font-size:.88rem}
+.cell.today .gd{background:var(--navy);color:var(--navy-ink);font-weight:700}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:34px;margin:0 auto}
+.dots i{width:7px;height:7px;border-radius:50%;display:block}
+.cell.hasfull::after{content:"";position:absolute;inset-inline:10px;bottom:3px;height:3px;border-radius:3px;background:var(--full)}
+.dot-fleece{background:var(--g-fleece)}.dot-lathak{background:var(--g-lathak)}.dot-yeshiva{background:var(--g-yeshiva)}
+.legend{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;color:var(--muted);font-size:.85rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.legend .bar{width:16px;height:3px;border-radius:3px;background:var(--full)}
+.legend .sq{width:14px;height:14px;border-radius:4px;background:var(--shabbat)}
+@media (max-width:420px){.cell{min-height:60px;padding:5px 4px 7px}.cell .heb{font-size:.74rem}.dots{max-width:30px}}
+</style>
+<section id="app" class="hidden">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="לוגו שליש שני שליש"><use href="#cake"/></svg>
+      <h1>שליש שני שליש</h1>
+    </div>
+    <button class="iconbtn" id="logout" type="button" aria-label="החלף שם">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+    </button>
+  </div>
+
+  <div class="hello">
+    <div>
+      <h2>שלום, <span id="meName"></span></h2>
+      <p id="helloSub">&nbsp;</p>
+    </div>
+  </div>
+  <div id="status" class="status" role="status">טוען את השיבוצים…</div>
+
+  <div class="monthbar">
+    <div>
+      <h2 id="monthTitle"></h2>
+      <p id="monthSub"></p>
+    </div>
+    <div class="nav">
+      <button id="prevM" type="button" aria-label="חודש קודם">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button id="nextM" type="button" aria-label="חודש הבא">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="dows" aria-hidden="true"><span>א׳</span><span>ב׳</span><span>ג׳</span><span>ד׳</span><span>ה׳</span><span>ו׳</span><span>ש׳</span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="legend" id="legend"></div>
+</section>
+
+</div>
+
+<style>
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:4;background:var(--tint);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(15,30,60,.18);max-width:620px;margin:0 auto;display:flex;flex-direction:column;max-height:56vh}
+.sheet .grab{border:0;background:transparent;padding:10px 16px 6px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;text-align:start}
+.sheet .grab::before{content:"";width:44px;height:5px;border-radius:5px;background:var(--muted);opacity:.5}
+.sheet .head{width:100%}
+.sheet .head h3{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sheet .head p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.sheet .body{overflow-y:auto;padding:4px 14px 18px;display:flex;flex-direction:column;gap:10px}
+.sheet.closed .body{display:none}
+.g{background:var(--card);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;border:1px solid transparent}
+.g.mine{border-color:var(--navy)}
+.gHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gHead h4{margin:0;font-size:1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gHead h4 i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;font-weight:400}
+.count.full{color:var(--full);font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{min-height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 6px;font-weight:500;word-break:break-word;font-size:.95rem}
+.slot.empty{background:var(--bg);border:1px dashed var(--line);color:var(--muted);font-weight:400;font-size:.85rem}
+.slot.taken{background:var(--bg);border:1px solid var(--line)}
+.slot.me{background:var(--navy);color:var(--navy-ink);border-color:var(--navy);font-weight:700}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gTail{display:none}
+.act .btn{padding:7px 14px}
+.hint{color:var(--muted);font-size:.88rem}
+.toast{position:fixed;inset-inline:16px;top:16px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;text-align:center;z-index:9}
+</style>
+<div id="sheet" class="sheet hidden" aria-live="polite">
+  <button class="grab" id="grab" type="button" aria-expanded="true" aria-controls="sheetBody">
+    <div class="head"><h3 id="sheetTitle"></h3><p id="sheetSub"></p></div>
+  </button>
+  <div class="body" id="sheetBody"></div>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  var CAP = 3;
+  var GARMENTS = [
+    {id:"fleece", name:"פליז של הגדוד"},
+    {id:"lathak", name:"חולצה של הלתק"},
+    {id:"yeshiva", name:"חולצה של הישיבה"}
+  ];
+  var TOTAL = GARMENTS.length * CAP;
+  var NAME_KEY = "shlish-name";
+  var MONTHS_BACK = 1, MONTHS_FWD = 3, MAX_MEMBERS = 9;
+
+  var $ = function(id){return document.getElementById(id);};
+  var me = "";
+  try { me = localStorage.getItem(NAME_KEY) || ""; } catch(e){}
+  var db = null, signups = [], members = [], membersLoaded = false, editMode = false, askDel = null, loaded = false, sheetOpen = false;
+
+  function pad(n){return n<10?"0"+n:""+n;}
+  function dayKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  var now = new Date(); now.setHours(12,0,0,0);
+  var todayKey = dayKey(now);
+  var selectedDay = todayKey;
+  var viewMonth = new Date(now.getFullYear(), now.getMonth(), 1, 12);
+  var minMonth = new Date(now.getFullYear(), now.getMonth()-MONTHS_BACK, 1, 12);
+  var maxMonth = new Date(now.getFullYear(), now.getMonth()+MONTHS_FWD, 1, 12);
+
+  function hash(s){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0;}return (h>>>0).toString(36);}
+  function docId(day,g,name){return day+"_"+g+"_"+hash(name);}
+  function keyToDate(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2],12);}
+
+  /* תאריך עברי */
+  var heDayF = null, heMonF = null, heYearF = null;
+  try{
+    heMonF = new Intl.DateTimeFormat("he-IL-u-ca-hebrew",{month:"long"});
+    heYearF = new Intl.DateTimeFormat("he-IL-u-ca-hebrew",{year:"numeric"});
+    heDayF = new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric"});
+  }catch(e){}
+  function gem(n){
+    var L=[[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],[60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],[10,"י"],[9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]];
+    var s="";
+    if(n===15) return "ט״ו"; if(n===16) return "ט״ז";
+    for(var i=0;i<L.length;i++){while(n>=L[i][0]){s+=L[i][1];n-=L[i][0];}}
+    return s.length>1 ? s.slice(0,-1)+"״"+s.slice(-1) : s+"׳";
+  }
+  function hebDay(d){ try{ var n=parseInt(heDayF.format(d),10); return isNaN(n)?"":gem(n);}catch(e){return "";} }
+  function hebMonth(d){ try{ return heMonF.format(d).replace(/^ב/,""); }catch(e){return "";} }
+  function hebYear(d){ try{ var y=parseInt(heYearF.format(d).replace(/\D/g,""),10); return isNaN(y)?"":gem(y%1000);}catch(e){return "";} }
+  function hebFull(d){ return hebDay(d)+" "+hebMonth(d)+" "+hebYear(d); }
+  function weekday(d){return d.toLocaleDateString("he-IL",{weekday:"long"});}
+
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.remove("hidden");
+    clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.add("hidden");},3200);
+  }
+
+  function validEntries(){
+    var groups = {};
+    signups.forEach(function(e){
+      if(!e || !e.day || !e.garment || !e.name) return;
+      var k = e.day+"|"+e.garment;
+      (groups[k] = groups[k] || []).push(e);
+    });
+    var out = [];
+    Object.keys(groups).forEach(function(k){
+      groups[k].sort(function(a,b){return (a.ts-b.ts) || (a.name<b.name?-1:1);});
+      groups[k].forEach(function(e,i){ e._valid = i<CAP; if(e._valid) out.push(e); });
+    });
+    return {valid:out, groups:groups};
+  }
+
+  function renderLegend(){
+    var el=$("legend"); el.textContent="";
+    GARMENTS.forEach(function(g){
+      var s=document.createElement("span"); var i=document.createElement("i");
+      i.className="dot-"+g.id; s.appendChild(i); s.appendChild(document.createTextNode(g.name)); el.appendChild(s);
+    });
+    var f=document.createElement("span"); var b=document.createElement("i"); b.className="bar"; f.appendChild(b); f.appendChild(document.createTextNode("בגד מלא")); el.appendChild(f);
+    var sh=document.createElement("span"); var q=document.createElement("i"); q.className="sq"; sh.appendChild(q); sh.appendChild(document.createTextNode("שבת")); el.appendChild(sh);
+  }
+
+  function renderCalendar(v){
+    var y=viewMonth.getFullYear(), m=viewMonth.getMonth();
+    $("monthTitle").textContent = viewMonth.toLocaleDateString("he-IL",{month:"long",year:"numeric"});
+    var first = new Date(y,m,1,12), last = new Date(y,m+1,0,12);
+    var m1=hebMonth(first), m2=hebMonth(last), y1=hebYear(first), y2=hebYear(last);
+    var sub = (m1===m2 ? m1 : m1+"–"+m2) + " " + (y1===y2 ? y1 : y1+"–"+y2);
+    $("monthSub").textContent = sub.trim();
+    $("prevM").disabled = viewMonth.getTime()<=minMonth.getTime();
+    $("nextM").disabled = viewMonth.getTime()>=maxMonth.getTime();
+
+    var grid=$("grid"); grid.textContent="";
+    for(var b=0;b<first.getDay();b++){ var bl=document.createElement("div"); bl.className="cell blank"; grid.appendChild(bl); }
+    var perDay = {};
+    v.valid.forEach(function(e){ (perDay[e.day]=perDay[e.day]||[]).push(e); });
+    for(var d=1; d<=last.getDate(); d++){
+      var dt = new Date(y,m,d,12), key = dayKey(dt);
+      var past = key < todayKey;
+      var btn = document.createElement("button"); btn.type="button";
+      btn.className="cell"+(past?" past":"")+(dt.getDay()===6 && !past?" shabbat":"")+(key===todayKey?" today":"")+(key===selectedDay?" sel":"");
+      var list = perDay[key]||[];
+      var anyFull = GARMENTS.some(function(g){ return (v.groups[key+"|"+g.id]||[]).filter(function(e){return e._valid;}).length>=CAP; });
+      if(anyFull) btn.classList.add("hasfull");
+      btn.setAttribute("aria-label", weekday(dt)+" "+dt.getDate()+" "+dt.toLocaleDateString("he-IL",{month:"long"})+", "+list.length+" רשומים"+(anyFull?", יש בגד מלא":""));
+      var nums=document.createElement("div"); nums.className="nums";
+      var hb=document.createElement("span"); hb.className="heb"; hb.textContent=hebDay(dt);
+      var gd=document.createElement("span"); gd.className="gd"; gd.textContent=d;
+      nums.appendChild(hb); nums.appendChild(gd); btn.appendChild(nums);
+      var dots=document.createElement("div"); dots.className="dots";
+      GARMENTS.forEach(function(g){
+        list.filter(function(e){return e.garment===g.id;}).forEach(function(){
+          var i=document.createElement("i"); i.className="dot-"+g.id; dots.appendChild(i);
+        });
+      });
+      btn.appendChild(dots);
+      (function(k){ btn.addEventListener("click", function(){ selectedDay=k; sheetOpen=true; render(); }); })(key);
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderSheet(v){
+    var sheet=$("sheet");
+    sheet.classList.remove("hidden");
+    sheet.classList.toggle("closed", !sheetOpen);
+    $("grab").setAttribute("aria-expanded", sheetOpen?"true":"false");
+    var dt = keyToDate(selectedDay);
+    var past = selectedDay < todayKey;
+    var count = v.valid.filter(function(e){return e.day===selectedDay;}).length;
+    $("sheetTitle").textContent = weekday(dt)+" · "+pad(dt.getDate())+"."+pad(dt.getMonth()+1)+"."+dt.getFullYear();
+    $("sheetSub").textContent = hebFull(dt)+" · "+count+" מתוך "+TOTAL+" רשומים";
+
+    var body=$("sheetBody"); body.textContent="";
+    var myG = null;
+    v.valid.forEach(function(e){ if(e.day===selectedDay && e.name===me) myG=e.garment; });
+    GARMENTS.forEach(function(g){
+      var list = (v.groups[selectedDay+"|"+g.id]||[]).filter(function(e){return e._valid;});
+      var iAmIn = list.some(function(e){return e.name===me;});
+      var full = list.length>=CAP;
+      var card=document.createElement("div"); card.className="g"+(iAmIn?" mine":"");
+      var head=document.createElement("div"); head.className="gHead";
+      var h4=document.createElement("h4"); var dot=document.createElement("i"); dot.className="dot-"+g.id;
+      h4.appendChild(dot); h4.appendChild(document.createTextNode(g.name));
+      var cnt=document.createElement("span"); cnt.className="count"+(full?" full":""); cnt.textContent = full ? "מלא" : list.length+" מתוך "+CAP;
+      h4.appendChild(cnt); head.appendChild(h4); card.appendChild(head);
+      var slots=document.createElement("div"); slots.className="slots";
+      for(var i=0;i<CAP;i++){
+        var s=document.createElement("div");
+        if(list[i]){ s.className="slot taken"+(list[i].name===me?" me":""); s.textContent=list[i].name; }
+        else { s.className="slot empty"; s.textContent="פנוי"; }
+        slots.appendChild(s);
+      }
+      card.appendChild(slots);
+      var act=document.createElement("div"); act.className="act";
+      var btn=document.createElement("button"); btn.type="button"; btn.className="btn small";
+      if(iAmIn){
+        btn.textContent="בטל את ההרשמה"; btn.className="btn small out"; btn.disabled=past;
+        btn.addEventListener("click", function(){cancel(selectedDay,g.id);});
+        act.appendChild(btn);
+      } else {
+        btn.textContent = myG ? "עבור לכאן" : "שבץ אותי";
+        btn.disabled = full || past || !loaded;
+        btn.addEventListener("click", function(){join(selectedDay,g.id);});
+        act.appendChild(btn);
+        var note = past ? "היום הזה כבר עבר" : "";
+        if(note){ var h=document.createElement("span"); h.className="hint"; h.textContent=note; card.appendChild(h); }
+      }
+      head.appendChild(act); body.appendChild(card);
+    });
+    document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight+"px");
+  }
+
+  function renderHello(v){
+    var end = new Date(now); end.setDate(end.getDate()+30);
+    var endKey = dayKey(end);
+    var days = {};
+    v.valid.forEach(function(e){ if(e.name===me && e.day>=todayKey && e.day<=endKey) days[e.day]=1; });
+    var n = Object.keys(days).length;
+    $("helloSub").textContent = n===0 ? "עוד לא נרשמת לימים הקרובים" : (n===1 ? "נרשמת ליום אחד ב־30 הימים הקרובים" : "נרשמת ל־"+n+" ימים ב־30 הימים הקרובים");
+  }
+
+  function render(){
+    if(!me) return;
+    var v = validEntries();
+    renderHello(v); renderCalendar(v); renderSheet(v);
+  }
+
+  function errText(err){
+    var m=(err&&err.message)||"";
+    if(m.indexOf("garment_full")>=0) return "מישהו הספיק לפניך, הבגד התמלא";
+    if(m.indexOf("day_past")>=0) return "היום הזה כבר עבר";
+    return "הפעולה נכשלה, נסה שוב";
+  }
+  function join(day,g){
+    if(!db) return;
+    if(day < todayKey){ toast("היום הזה כבר עבר"); return; }
+    var v = validEntries();
+    var cur = (v.groups[day+"|"+g]||[]).filter(function(e){return e._valid;});
+    if(cur.length>=CAP){ toast("הבגד כבר מלא ביום הזה"); return; }
+    db.from("shlish_signups").insert({day:day,garment:g,name:me}).then(function(r){
+      if(r.error) toast(errText(r.error));
+      refetch();
+    });
+  }
+  function cancel(day,g){
+    if(!db) return;
+    db.from("shlish_signups").delete().eq("day",day).eq("garment",g).eq("name",me).then(function(r){
+      if(r.error) toast("הביטול נכשל, נסה שוב");
+      refetch();
+    });
+  }
+  function refetch(){
+    if(!db) return Promise.resolve();
+    return Promise.all([
+      db.from("shlish_members").select("name,ts").order("ts"),
+      db.from("shlish_signups").select("day,garment,name,ts")
+    ]).then(function(res){
+      var mr=res[0], sr=res[1];
+      if(mr.error || sr.error){ $("status").classList.remove("hidden"); $("status").textContent="לא הצלחתי לקרוא את השיבוצים. בדוק חיבור לאינטרנט."; return; }
+      members = mr.data||[]; membersLoaded = true;
+      signups = (sr.data||[]).map(function(x){return {day:x.day,garment:x.garment,name:x.name,ts:Number(x.ts)};});
+      loaded = true; clearTimeout(timer);
+      $("status").classList.add("hidden");
+      renderMembers(); render();
+    }).catch(function(){ $("status").classList.remove("hidden"); $("status").textContent="לא הצלחתי לקרוא את השיבוצים. בדוק חיבור לאינטרנט."; });
+  }
+
+  function showApp(){
+    $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+    $("meName").textContent = me; render();
+  }
+  function showLogin(){
+    $("app").classList.add("hidden"); $("sheet").classList.add("hidden");
+    $("login").classList.remove("hidden"); renderMembers();
+  }
+
+  function loginAs(n){
+    me=n;
+    try{ localStorage.setItem(NAME_KEY, me); }catch(e){}
+    $("loginErr").textContent="";
+    showApp();
+  }
+  function renderMembers(){
+    var box=$("memberList"); box.textContent="";
+    box.classList.toggle("edit", editMode);
+    $("editList").textContent = editMode ? "סיום עריכה" : "ערוך רשימה";
+    members.forEach(function(m){
+      var b=document.createElement("button"); b.type="button"; b.className="mbtn";
+      var askThis = editMode && askDel===m.name;
+      if(askThis) b.classList.add("ask");
+      b.textContent = askThis ? "למחוק את "+m.name+"?" : (editMode ? "✕ "+m.name : m.name);
+      b.addEventListener("click", function(){
+        if(!editMode){ loginAs(m.name); return; }
+        if(askDel===m.name){
+          askDel=null;
+          if(db) db.from("shlish_members").delete().eq("name",m.name).then(function(r){ if(r.error) $("loginErr").textContent="המחיקה נכשלה, נסה שוב."; refetch(); });
+        } else { askDel=m.name; renderMembers(); }
+      });
+      box.appendChild(b);
+    });
+    var hint=$("memberHint");
+    if(!membersLoaded) hint.textContent="טוען את הרשימה…";
+    else if(!members.length) hint.textContent="הרשימה ריקה. הוסף את השם הראשון למטה.";
+    else hint.textContent = members.length+" מתוך "+MAX_MEMBERS+" בחבורה. לחץ על השם שלך כדי להיכנס.";
+  }
+  $("addForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var n = $("nameInput").value.replace(/\s+/g," ").trim();
+    if(n.length<2){ $("loginErr").textContent="כתוב שם של שני תווים לפחות."; return; }
+    var exists = members.filter(function(m){return m.name===n;})[0];
+    if(exists){ $("nameInput").value=""; loginAs(n); return; }
+    if(members.length>=MAX_MEMBERS){ $("loginErr").textContent="הרשימה מלאה ("+MAX_MEMBERS+" שמות). מחק שם דרך \"ערוך רשימה\" ואז הוסף."; return; }
+    if(!db){ $("loginErr").textContent="אין חיבור לרשימה. רענן את הדף."; return; }
+    db.from("shlish_members").insert({name:n}).then(function(r){
+      if(r.error){ $("loginErr").textContent = (r.error.message||"").indexOf("members_full")>=0 ? "הרשימה מלאה ("+MAX_MEMBERS+" שמות). מחק שם דרך \"ערוך רשימה\"." : "ההוספה נכשלה, נסה שוב."; return; }
+      $("nameInput").value=""; refetch(); loginAs(n);
+    });
+  });
+  $("editList").addEventListener("click", function(){ editMode=!editMode; askDel=null; renderMembers(); });
+  $("logout").addEventListener("click", function(){
+    try{ localStorage.removeItem(NAME_KEY); }catch(e){}
+    me=""; showLogin();
+  });
+  $("grab").addEventListener("click", function(){ sheetOpen=!sheetOpen; render(); });
+  $("prevM").addEventListener("click", function(){ if(viewMonth>minMonth){ viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()-1,1,12); render(); } });
+  $("nextM").addEventListener("click", function(){ if(viewMonth<maxMonth){ viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+1,1,12); render(); } });
+  window.addEventListener("resize", function(){ if(me) render(); });
+
+  var chips=$("loginChips");
+  GARMENTS.forEach(function(g){ var s=document.createElement("span"); var i=document.createElement("i"); i.className="dot-"+g.id; s.appendChild(i); s.appendChild(document.createTextNode(g.name)); chips.appendChild(s); });
+  renderLegend();
+  if(me) showApp(); else showLogin();
+
+  var timer = setTimeout(function(){
+    if(!loaded){ $("status").classList.remove("hidden"); $("status").textContent="החיבור לשיבוצים איטי. בדוק חיבור לאינטרנט ורענן את הדף."; }
+  },10000);
+
+  try{
+    db = window.supabase.createClient("https://erncawvtrfgwzzheqgwp.supabase.co","sb_publishable__6Xum3G5INSZa6yA_5U4og_fhM0HYK6");
+    refetch();
+    db.channel("shlish").on("postgres_changes",{event:"*",schema:"public",table:"shlish_signups"},refetch)
+      .on("postgres_changes",{event:"*",schema:"public",table:"shlish_members"},refetch).subscribe();
+    setInterval(refetch, 20000);
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) refetch(); });
+  }catch(e){
+    $("status").textContent="לא הצלחתי להתחבר לשרת. רענן את הדף.";
+  }
+})();
+</script>
+</body>
+</html>
