@@ -419,6 +419,13 @@ h1,h2,h3{margin:0;text-wrap:balance}
         slots.appendChild(s);
       }
       card.appendChild(slots);
+      var qUsed = g.quota ? quotaUsed(v,g,selectedDay,false) : 0;
+      var qBlocked = g.quota ? quotaUsed(v,g,selectedDay,true)>=g.quota : false;
+      if(g.quota){
+        var qh=document.createElement("p"); qh.className="hint"; qh.style.margin="0";
+        qh.textContent="המכסה שלך: "+qUsed+" מתוך "+g.quota+(g.quota_period==="month"?" החודש":" השבוע");
+        card.appendChild(qh);
+      }
       var act=document.createElement("div"); act.className="act";
       var btn=document.createElement("button"); btn.type="button"; btn.className="btn small";
       if(iAmIn){
@@ -427,10 +434,10 @@ h1,h2,h3{margin:0;text-wrap:balance}
         act.appendChild(btn);
       } else {
         btn.textContent = myG ? "עבור לכאן" : "שבץ אותי";
-        btn.disabled = full || past || !loaded;
+        btn.disabled = full || past || !loaded || (qBlocked && !iAmIn);
         btn.addEventListener("click", function(){join(selectedDay,g.id);});
         act.appendChild(btn);
-        var note = past ? "היום הזה כבר עבר" : "";
+        var note = past ? "היום הזה כבר עבר" : (qBlocked ? "הגעת למכסה האישית" : "");
         if(note){ var h=document.createElement("span"); h.className="hint"; h.textContent=note; card.appendChild(h); }
       }
       head.appendChild(act);
@@ -464,9 +471,20 @@ h1,h2,h3{margin:0;text-wrap:balance}
     $("adminBar").classList.toggle("hidden", !adminPass);
   }
 
+  function periodRange(day, period){
+    var d=keyToDate(day), a, b;
+    if(period==="month"){ a=new Date(d.getFullYear(),d.getMonth(),1,12); b=new Date(d.getFullYear(),d.getMonth()+1,0,12); }
+    else { a=new Date(d); a.setDate(d.getDate()-d.getDay()); b=new Date(a); b.setDate(a.getDate()+6); }
+    return [dayKey(a), dayKey(b)];
+  }
+  function quotaUsed(v, g, day, excludeDay){
+    var r=periodRange(day, g.quota_period);
+    return v.valid.filter(function(e){ return e.name===me && e.garment===g.id && e.day>=r[0] && e.day<=r[1] && (!excludeDay || e.day!==day); }).length;
+  }
   function errText(err){
     var m=(err&&err.message)||"";
     if(m.indexOf("garment_full")>=0) return "מישהו הספיק לפניך, הבגד התמלא";
+    if(m.indexOf("quota_reached")>=0) return "הגעת למכסה האישית שלך בבגד הזה";
     if(m.indexOf("day_past")>=0) return "היום הזה כבר עבר";
     return "הפעולה נכשלה, נסה שוב";
   }
@@ -476,6 +494,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
     var v = validEntries();
     var cur = (v.groups[day+"|"+g]||[]).filter(function(e){return e._valid;});
     if(cur.length>=capOf(g)){ toast("הבגד כבר מלא ביום הזה"); return; }
+    var gg=garments.filter(function(x){return x.id===g;})[0];
+    if(gg && gg.quota && quotaUsed(v,gg,day,true)>=gg.quota){ toast("הגעת למכסה האישית שלך בבגד הזה"); return; }
     db.from("shlish_signups").insert({day:day,garment:g,name:me}).then(function(r){
       if(r.error) toast(errText(r.error));
       refetch();
@@ -493,7 +513,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     return Promise.all([
       db.from("shlish_members").select("name,ts").order("ts"),
       db.from("shlish_signups").select("day,garment,name,ts"),
-      db.from("shlish_garments").select("id,name,cap,color_idx,sort").order("sort")
+      db.from("shlish_garments").select("id,name,cap,color_idx,sort,quota,quota_period").order("sort")
     ]).then(function(res){
       var mr=res[0], sr=res[1], gr=res[2];
       if(mr.error || sr.error || gr.error){ $("status").classList.remove("hidden"); $("status").textContent="לא הצלחתי לקרוא את השיבוצים. בדוק חיבור לאינטרנט."; return; }
@@ -527,7 +547,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     else hint.textContent = members.length+" מתוך "+MAX_MEMBERS+" בחבורה. לחץ על השם שלך כדי להיכנס.";
   }
 
-  var MSG = {bad_password:"סיסמה שגויה.", locked:"יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.", too_short:"הסיסמה קצרה מדי (לפחות 6 תווים).", members_full:"הרשימה מלאה ("+MAX_MEMBERS+" שמות). הסר שם לפני הוספה.", bad_name:"השם חייב להכיל 2 עד 30 תווים (לחבר: עד 20).", already_set:"כבר הוגדרה סיסמה. רענן את הדף.", not_set:"עדיין לא הוגדרה סיסמה.", garment_full:"הבגד מלא ביום הזה.", day_past:"אי אפשר לשנות יום שעבר.", bad_cap:"מספר המקומות חייב להיות בין 1 ל־9.", too_many_garments:"אפשר עד 8 בגדים.", name_exists:"כבר יש בגד בשם הזה.", cap_below_count:"יש יום שבו כבר רשומים יותר אנשים. הסר אנשים קודם.", last_garment:"אי אפשר למחוק את הבגד האחרון.", no_such_member:"השם לא ברשימה.", bad_garment:"הבגד לא קיים.", error:"הפעולה נכשלה, נסה שוב."};
+  var MSG = {bad_password:"סיסמה שגויה.", locked:"יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.", too_short:"הסיסמה קצרה מדי (לפחות 6 תווים).", members_full:"הרשימה מלאה ("+MAX_MEMBERS+" שמות). הסר שם לפני הוספה.", bad_name:"השם חייב להכיל 2 עד 30 תווים (לחבר: עד 20).", already_set:"כבר הוגדרה סיסמה. רענן את הדף.", not_set:"עדיין לא הוגדרה סיסמה.", garment_full:"הבגד מלא ביום הזה.", day_past:"אי אפשר לשנות יום שעבר.", bad_cap:"מספר המקומות חייב להיות בין 1 ל־9.", too_many_garments:"אפשר עד 8 בגדים.", name_exists:"כבר יש בגד בשם הזה.", cap_below_count:"יש יום שבו כבר רשומים יותר אנשים. הסר אנשים קודם.", last_garment:"אי אפשר למחוק את הבגד האחרון.", no_such_member:"השם לא ברשימה.", bad_garment:"הבגד לא קיים.", bad_quota:"המכסה האישית לא תקינה.", quota_reached:"הגעת למכסה האישית בבגד הזה.", error:"הפעולה נכשלה, נסה שוב."};
   function rpc(fn, args){
     return db.rpc(fn, args).then(function(r){
       if(r.error) return "error";
@@ -616,10 +636,15 @@ h1,h2,h3{margin:0;text-wrap:balance}
         var nm=el("input",{type:"text",maxlength:"30","aria-label":"שם הבגד",value:g.name,"class":"grow"});
         var cp=el("select",{"aria-label":"מספר מקומות"});
         for(var n=1;n<=9;n++){ var o=el("option",{value:""+n,text:n+" מקומות"}); if(n===g.cap) o.setAttribute("selected","selected"); cp.appendChild(o); }
+        var qs=el("select",{"aria-label":"מכסה אישית"});
+        qs.appendChild(el("option",{value:"",text:"ללא מכסה אישית"}));
+        for(var qn=1;qn<=7;qn++){ var qo=el("option",{value:""+qn,text:qn+" פעמים לאדם"}); if(g.quota===qn) qo.setAttribute("selected","selected"); qs.appendChild(qo); }
+        var ps=el("select",{"aria-label":"תקופת המכסה"});
+        ps.appendChild(el("option",{value:"week",text:"בשבוע"})); var pmo=el("option",{value:"month",text:"בחודש"}); if(g.quota_period==="month") pmo.setAttribute("selected","selected"); ps.appendChild(pmo);
         var sv=el("button",{type:"button","class":"btn small",text:"שמור"});
         sv.addEventListener("click", function(){
           err.textContent=""; sv.disabled=true;
-          rpc("shlish_admin_garment_update",{p_pass:adminPass,p_id:g.id,p_name:nm.value,p_cap:parseInt(cp.value,10)}).then(function(r){
+          rpc("shlish_admin_garment_update",{p_pass:adminPass,p_id:g.id,p_name:nm.value,p_cap:parseInt(cp.value,10),p_quota:qs.value?parseInt(qs.value,10):null,p_period:ps.value}).then(function(r){
             sv.disabled=false; err.textContent = r==="ok" ? "נשמר." : (MSG[r]||MSG.error); refetch();
           });
         });
@@ -634,21 +659,28 @@ h1,h2,h3{margin:0;text-wrap:balance}
         });
         var dot=el("i",{"class":"c"+g.color_idx,style:"width:12px;height:12px;border-radius:50%;display:inline-block;flex:none"});
         box.appendChild(el("div",{"class":"row"},[dot,nm,cp,sv,rm]));
+        box.appendChild(el("div",{"class":"row"},[el("span",{"class":"hint",text:"מכסה אישית:"}),qs,ps]));
       });
       var gn=el("input",{type:"text",maxlength:"30",placeholder:"בגד חדש, למשל: חולצת פורים","aria-label":"שם בגד חדש","class":"grow"});
       var gc=el("select",{"aria-label":"מספר מקומות לבגד חדש"});
       for(var k=1;k<=9;k++){ var oo=el("option",{value:""+k,text:k+" מקומות"}); if(k===3) oo.setAttribute("selected","selected"); gc.appendChild(oo); }
+      var gq=el("select",{"aria-label":"מכסה אישית לבגד חדש"});
+      gq.appendChild(el("option",{value:"",text:"ללא מכסה אישית"}));
+      for(var qm=1;qm<=7;qm++){ gq.appendChild(el("option",{value:""+qm,text:qm+" פעמים לאדם"})); }
+      var gp=el("select",{"aria-label":"תקופת המכסה"});
+      gp.appendChild(el("option",{value:"week",text:"בשבוע"})); gp.appendChild(el("option",{value:"month",text:"בחודש"}));
       var ga=el("button",{type:"button","class":"btn small",text:"הוסף בגד"});
       ga.addEventListener("click", function(){
         var n=gn.value.replace(/\s+/g," ").trim(); if(!n) return;
         err.textContent=""; ga.disabled=true;
-        rpc("shlish_admin_garment_add",{p_pass:adminPass,p_name:n,p_cap:parseInt(gc.value,10)}).then(function(r){
+        rpc("shlish_admin_garment_add",{p_pass:adminPass,p_name:n,p_cap:parseInt(gc.value,10),p_quota:gq.value?parseInt(gq.value,10):null,p_period:gp.value}).then(function(r){
           ga.disabled=false;
           if(r==="ok"){ gn.value=""; refetch(); } else err.textContent=MSG[r]||MSG.error;
         });
       });
-      box.appendChild(el("div",{"class":"row"},[gn,gc,ga]));
-      box.appendChild(el("p",{"class":"hint",text:"המספר הוא כמה אנשים יכולים ללבוש את הבגד באותו יום. אי אפשר להוריד אותו מתחת למספר הרשומים הגבוה ביותר שיש כבר ביום כלשהו."}));
+      box.appendChild(el("div",{"class":"row"},[gn,gc]));
+      box.appendChild(el("div",{"class":"row"},[gq,gp,ga]));
+      box.appendChild(el("p",{"class":"hint",text:"המספר הוא כמה אנשים יכולים ללבוש את הבגד באותו יום. מכסה אישית היא כמה פעמים כל אדם יכול ללבוש אותו (השבוע מתחיל ביום ראשון). שיבוץ על ידי מנהל לא נחסם במכסה. אי אפשר להוריד אותו מתחת למספר הרשומים הגבוה ביותר שיש כבר ביום כלשהו."}));
 
       /* חברים */
       box.appendChild(el("h4",{text:"חברים"}));
