@@ -276,6 +276,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 
   function garmentById(id){ for(var i=0;i<garments.length;i++){ if(garments[i].id===id) return garments[i]; } return null; }
   function groupNames(gid){ return gmembers.filter(function(x){return x.group_id===gid;}).map(function(x){return x.name;}); }
+  function groupName(id){ for(var i=0;i<groups.length;i++){ if(groups[i].id===id) return groups[i].name; } return ""; }
   function eligible(g, name){ return !g.group_id || groupNames(g.group_id).indexOf(name)>=0; }
   function capOf(id){ var g=garmentById(id); var n = (g && g.group_id) ? groupNames(g.group_id).length : members.length; return Math.max(1, Math.floor(n/3)); }
   function visibleGarments(){ return adminPass ? garments : garments.filter(function(g){ return eligible(g, me); }); }
@@ -339,7 +340,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     var el=$("legend"); el.textContent="";
     garments.forEach(function(g){
       var s=document.createElement("span"); var i=document.createElement("i");
-      i.className="c"+g.color_idx; s.appendChild(i); s.appendChild(document.createTextNode(g.name)); el.appendChild(s);
+      i.className="c"+g.color_idx; s.appendChild(i); s.appendChild(document.createTextNode(g.name+(g.group_id?" · "+groupName(g.group_id):""))); el.appendChild(s);
     });
     var f=document.createElement("span"); var b=document.createElement("i"); b.className="bar"; f.appendChild(b); f.appendChild(document.createTextNode("בגד מלא")); el.appendChild(f);
     var sh=document.createElement("span"); var q=document.createElement("i"); q.className="sq"; sh.appendChild(q); sh.appendChild(document.createTextNode("שבת")); el.appendChild(sh);
@@ -409,6 +410,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
       h4.appendChild(dot); h4.appendChild(document.createTextNode(g.name));
       var cnt=document.createElement("span"); cnt.className="count"+(full?" full":""); cnt.textContent = full ? "מלא" : list.length+" מתוך "+CAP;
       h4.appendChild(cnt); head.appendChild(h4); card.appendChild(head);
+      var gtag=document.createElement("div"); gtag.className="hint"; gtag.style.margin="0 0 4px";
+      gtag.textContent = g.group_id ? "קבוצה: "+groupName(g.group_id) : "פתוח לכל החברים";
+      card.appendChild(gtag);
       var slots=document.createElement("div"); slots.className="slots";
       for(var i=0;i<CAP;i++){
         var s=document.createElement("div");
@@ -434,7 +438,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
       var act=document.createElement("div"); act.className="act";
       var locked = !eligible(g, me);
       if(locked){
-        var gname=""; groups.forEach(function(x){ if(x.id===g.group_id) gname=x.name; });
+        var gname=groupName(g.group_id);
         var lk=document.createElement("span"); lk.className="hint"; lk.textContent="🔒 לקבוצה: "+gname; act.appendChild(lk);
         card.style.opacity=".8";
       }
