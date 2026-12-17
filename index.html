@@ -709,7 +709,18 @@ h1,h2,h3{margin:0;text-wrap:balance}
       groups.forEach(function(gr){
         var open = gOpen===gr.id;
         var cur = gDraft[gr.id] || (gDraft[gr.id] = groupNames(gr.id));
-        var tg=el("button",{type:"button","class":"btn small out",text:(open?"סגור: ":"ערוך: ")+gr.name+" ("+cur.length+")"});
+        var gnm=el("input",{type:"text",maxlength:"30","aria-label":"שם הקבוצה",value:gr.name,"class":"grow"});
+        var grn=el("button",{type:"button","class":"btn small",text:"שנה שם"});
+        grn.addEventListener("click", function(){
+          var n=gnm.value.replace(/\s+/g," ").trim(); if(!n||n===gr.name) return;
+          err.textContent=""; grn.disabled=true;
+          rpc("shlish_admin_group_rename",{p_pass:adminPass,p_id:gr.id,p_name:n}).then(function(r){
+            grn.disabled=false; err.textContent = r==="ok" ? "השם עודכן." : (MSG[r]||MSG.error); refetch();
+          });
+        });
+        gnm.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); grn.click(); } });
+        box.appendChild(el("div",{"class":"row"},[gnm,grn]));
+        var tg=el("button",{type:"button","class":"btn small out",text:(open?"סגור חברים (":"ערוך חברים (")+cur.length+")"});
         tg.addEventListener("click", function(){ gOpen = open ? null : gr.id; if(open) delete gDraft[gr.id]; renderAdmin(); });
         var grm=el("button",{type:"button","class":"btn small out",text:askDel==="p:"+gr.id?"בטוח? הסר":"הסר"});
         if(askDel==="p:"+gr.id) grm.classList.add("ask");

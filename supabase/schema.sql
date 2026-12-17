@@ -270,3 +270,4 @@ alter publication supabase_realtime add table public.shlish_members, public.shli
 -- 2026-12-17: groups. Tables shlish_groups, shlish_group_members; shlish_garments.group_id (null = everyone).
 -- Garment capacity = floor(group size / 3) (or all members if no group), min 1: shlish_third_cap(garment_id).
 -- Signup trigger raises not_in_group for non-members. Admin RPCs: shlish_admin_group_add/remove/set, shlish_admin_garment_group.
+-- shlish_admin_group_rename(p_pass,p_id,p_name) added 2026-12-17
