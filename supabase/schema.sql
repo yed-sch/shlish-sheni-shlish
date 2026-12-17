@@ -48,7 +48,7 @@ create or replace function public.shlish_check_member() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   perform pg_advisory_xact_lock(hashtext('shlish_members'));
-  if (select count(*) from public.shlish_members) >= 9 then
+  if (select count(*) from public.shlish_members) >= 40 then
     raise exception 'members_full' using errcode = 'P0001';
   end if;
   return new;
@@ -155,7 +155,7 @@ begin
   n := btrim(regexp_replace(coalesce(p_name,''), '\s+', ' ', 'g'));
   if char_length(n) < 2 or char_length(n) > 20 then return 'bad_name'; end if;
   if exists (select 1 from public.shlish_members where name = n) then return 'ok'; end if;
-  if (select count(*) from public.shlish_members) >= 9 then return 'members_full'; end if;
+  if (select count(*) from public.shlish_members) >= 40 then return 'members_full'; end if;
   insert into public.shlish_members(name) values (n);
   return 'ok';
 end $$;

@@ -112,9 +112,10 @@ h1,h2,h3{margin:0;text-wrap:balance}
 <section id="login" class="login hidden">
   <svg class="big" viewBox="0 0 100 100" role="img" aria-label="עוגה שחולקה לשליש ולשני שלישים"><use href="#cake"/></svg>
   <h1>שליש שני שליש</h1>
-  <p class="sub">שלושה לובשים, שישה מחכים לתורם.</p>
+  <p class="sub">מי לובש מה, ובאיזה יום.</p>
   <div class="form">
     <p class="lbl">מי אתה?</p>
+    <input id="memberSearch" type="search" class="hidden" placeholder="חפש את השם שלך" aria-label="חיפוש שם" autocomplete="off">
     <div id="memberList" class="members" role="group" aria-label="רשימת החברים"></div>
     <p id="memberHint" class="hint"></p>
     <button class="btn small out" id="adminBtn" type="button">ניהול הרשימה (מנהל)</button>
@@ -266,7 +267,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 (function(){
   var garments = [];
   var NAME_KEY = "shlish-name";
-  var MONTHS_BACK = 1, MONTHS_FWD = 3, MAX_MEMBERS = 9;
+  var MONTHS_BACK = 1, MONTHS_FWD = 3, MAX_MEMBERS = 40;
 
   var $ = function(id){return document.getElementById(id);};
   var me = "";
@@ -536,7 +537,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
 
   function renderMembers(){
     var box=$("memberList"); box.textContent="";
-    members.forEach(function(m){
+    var ms=$("memberSearch"); ms.classList.toggle("hidden", members.length<=10);
+    var qv=(ms.value||"").trim();
+    members.filter(function(m){ return !qv || m.name.indexOf(qv)>=0; }).forEach(function(m){
       var b=document.createElement("button"); b.type="button"; b.className="mbtn"; b.textContent=m.name;
       b.addEventListener("click", function(){ loginAs(m.name); });
       box.appendChild(b);
@@ -544,7 +547,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     var hint=$("memberHint");
     if(!membersLoaded) hint.textContent="טוען את הרשימה…";
     else if(!members.length) hint.textContent="הרשימה ריקה. המנהל צריך להוסיף את השמות דרך ניהול הרשימה.";
-    else hint.textContent = members.length+" מתוך "+MAX_MEMBERS+" בחבורה. לחץ על השם שלך כדי להיכנס.";
+    else hint.textContent = members.length+" בחבורה. לחץ על השם שלך כדי להיכנס.";
   }
 
   var MSG = {bad_password:"סיסמה שגויה.", locked:"יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.", too_short:"הסיסמה קצרה מדי (לפחות 6 תווים).", members_full:"הרשימה מלאה ("+MAX_MEMBERS+" שמות). הסר שם לפני הוספה.", bad_name:"השם חייב להכיל 2 עד 30 תווים (לחבר: עד 20).", already_set:"כבר הוגדרה סיסמה. רענן את הדף.", not_set:"עדיין לא הוגדרה סיסמה.", garment_full:"הבגד מלא ביום הזה.", day_past:"אי אפשר לשנות יום שעבר.", bad_cap:"מספר המקומות חייב להיות בין 1 ל־9.", too_many_garments:"אפשר עד 8 בגדים.", name_exists:"כבר יש בגד בשם הזה.", cap_below_count:"יש יום שבו כבר רשומים יותר אנשים. הסר אנשים קודם.", last_garment:"אי אפשר למחוק את הבגד האחרון.", no_such_member:"השם לא ברשימה.", bad_garment:"הבגד לא קיים.", bad_quota:"המכסה האישית לא תקינה.", quota_reached:"הגעת למכסה האישית בבגד הזה.", error:"הפעולה נכשלה, נסה שוב."};
@@ -726,6 +729,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
       box.appendChild(err);
     }
   }
+  $("memberSearch").addEventListener("input", renderMembers);
   $("adminBtn").addEventListener("click", openAdmin);
   $("adminBtn2").addEventListener("click", openAdmin);
   $("adminExit").addEventListener("click", function(){ adminPass=null; closeAdmin(); render(); });

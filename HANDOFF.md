@@ -11,7 +11,7 @@ Hebrew, right to left. Live at https://yed-sch.github.io/shlish-sheni-shlish/
 
 ## Rules (all enforced in the database, not only in the page)
 
-- Members: at most 9. Added and removed only by the admin.
+- Members: at most 40 (27 as of 2026-12-17). Added and removed only by the admin.
 - Garments: 1 to 8, each with a daily capacity (1 to 9) and an optional per-person quota (1 to 31 times per week or per month; the week starts on Sunday).
 - A person wears one garment per day. Signing up to another garment on the same day moves them.
 - Nobody can sign up for a past day. Anyone can sign up or cancel for themselves.
