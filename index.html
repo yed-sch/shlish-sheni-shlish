@@ -279,7 +279,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
   function eligible(g, name){ return !g.group_id || groupNames(g.group_id).indexOf(name)>=0; }
   function capOf(id){ var g=garmentById(id); var n = (g && g.group_id) ? groupNames(g.group_id).length : members.length; return Math.max(1, Math.floor(n/3)); }
   function visibleGarments(){ return adminPass ? garments : garments.filter(function(g){ return eligible(g, me); }); }
-  function totalCap(){ return visibleGarments().reduce(function(s,g){return s+capOf(g.id);},0); }
+  function totalCap(){ return garments.reduce(function(s,g){return s+capOf(g.id);},0); }
 
   function pad(n){return n<10?"0"+n:""+n;}
   function dayKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
@@ -398,7 +398,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     var body=$("sheetBody"); body.textContent="";
     var myG = null;
     v.valid.forEach(function(e){ if(e.day===selectedDay && e.name===me) myG=e.garment; });
-    visibleGarments().forEach(function(g){
+    garments.forEach(function(g){
       var CAP = capOf(g.id);
       var list = (v.groups[selectedDay+"|"+g.id]||[]).filter(function(e){return e._valid;});
       var iAmIn = list.some(function(e){return e.name===me;});
@@ -432,8 +432,16 @@ h1,h2,h3{margin:0;text-wrap:balance}
         card.appendChild(qh);
       }
       var act=document.createElement("div"); act.className="act";
+      var locked = !eligible(g, me);
+      if(locked){
+        var gname=""; groups.forEach(function(x){ if(x.id===g.group_id) gname=x.name; });
+        var lk=document.createElement("span"); lk.className="hint"; lk.textContent="🔒 לקבוצה: "+gname; act.appendChild(lk);
+        card.style.opacity=".8";
+      }
       var btn=document.createElement("button"); btn.type="button"; btn.className="btn small";
-      if(iAmIn){
+      if(locked){
+        /* לצפייה בלבד */
+      } else if(iAmIn){
         btn.textContent="בטל את ההרשמה"; btn.className="btn small out"; btn.disabled=past;
         btn.addEventListener("click", function(){cancel(selectedDay,g.id);});
         act.appendChild(btn);
@@ -814,7 +822,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 
   function renderChips(){
     var chips=$("loginChips"); chips.textContent="";
-    garments.forEach(function(g){ var s=document.createElement("span"); var i=document.createElement("i"); i.className="c"+g.color_idx; s.appendChild(i); s.appendChild(document.createTextNode(g.name+" · עד "+capOf(g.id))); chips.appendChild(s); });
+    garments.forEach(function(g){ var s=document.createElement("span"); var i=document.createElement("i"); i.className="c"+g.color_idx; s.appendChild(i); s.appendChild(document.createTextNode(g.name+" · עד "+capOf(g.id)+(g.group_id?" · "+(groups.filter(function(x){return x.id===g.group_id;})[0]||{name:""}).name:""))); chips.appendChild(s); });
   }
   renderLegend();
   if(me) showApp(); else showLogin();
