@@ -266,3 +266,7 @@ alter publication supabase_realtime add table public.shlish_members, public.shli
 -- 2026-12-17: member limit removed; garment capacity = floor(members/3), min 1.
 -- See shlish_third_cap() and shlish_check_signup() on the live DB (trigger shlish_members_cap dropped,
 -- shlish_admin_add has no limit, garments.cap is legacy/ignored). The earlier ">= 40" checks above are obsolete.
+
+-- 2026-12-17: groups. Tables shlish_groups, shlish_group_members; shlish_garments.group_id (null = everyone).
+-- Garment capacity = floor(group size / 3) (or all members if no group), min 1: shlish_third_cap(garment_id).
+-- Signup trigger raises not_in_group for non-members. Admin RPCs: shlish_admin_group_add/remove/set, shlish_admin_garment_group.

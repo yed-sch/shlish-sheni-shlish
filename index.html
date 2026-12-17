@@ -265,7 +265,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){
-  var garments = [];
+  var garments = [], groups = [], gmembers = [], gDraft = {}, gOpen = null;
   var NAME_KEY = "shlish-name";
   var MONTHS_BACK = 1, MONTHS_FWD = 3, MAX_MEMBERS = 0;
 
@@ -274,8 +274,12 @@ h1,h2,h3{margin:0;text-wrap:balance}
   try { me = localStorage.getItem(NAME_KEY) || ""; } catch(e){}
   var db = null, signups = [], members = [], membersLoaded = false, adminPass = null, adminState = 'closed', askDel = null, loaded = false, sheetOpen = false;
 
-  function capOf(id){ return Math.max(1, Math.floor(members.length/3)); }
-  function totalCap(){ return garments.length*capOf(); }
+  function garmentById(id){ for(var i=0;i<garments.length;i++){ if(garments[i].id===id) return garments[i]; } return null; }
+  function groupNames(gid){ return gmembers.filter(function(x){return x.group_id===gid;}).map(function(x){return x.name;}); }
+  function eligible(g, name){ return !g.group_id || groupNames(g.group_id).indexOf(name)>=0; }
+  function capOf(id){ var g=garmentById(id); var n = (g && g.group_id) ? groupNames(g.group_id).length : members.length; return Math.max(1, Math.floor(n/3)); }
+  function visibleGarments(){ return adminPass ? garments : garments.filter(function(g){ return eligible(g, me); }); }
+  function totalCap(){ return visibleGarments().reduce(function(s,g){return s+capOf(g.id);},0); }
 
   function pad(n){return n<10?"0"+n:""+n;}
   function dayKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
@@ -394,7 +398,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     var body=$("sheetBody"); body.textContent="";
     var myG = null;
     v.valid.forEach(function(e){ if(e.day===selectedDay && e.name===me) myG=e.garment; });
-    garments.forEach(function(g){
+    visibleGarments().forEach(function(g){
       var CAP = capOf(g.id);
       var list = (v.groups[selectedDay+"|"+g.id]||[]).filter(function(e){return e._valid;});
       var iAmIn = list.some(function(e){return e.name===me;});
@@ -446,7 +450,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
         var row=document.createElement("div"); row.className="adm";
         var sel=document.createElement("select"); sel.setAttribute("aria-label","בחר אדם לשיבוץ ב"+g.name);
         var o0=document.createElement("option"); o0.value=""; o0.textContent="שבץ אדם…"; sel.appendChild(o0);
-        members.forEach(function(m){ if(!list.some(function(e){return e.name===m.name;})){ var o=document.createElement("option"); o.value=m.name; o.textContent=m.name; sel.appendChild(o);} });
+        members.forEach(function(m){ if(eligible(g,m.name) && !list.some(function(e){return e.name===m.name;})){ var o=document.createElement("option"); o.value=m.name; o.textContent=m.name; sel.appendChild(o);} });
         var ab=document.createElement("button"); ab.type="button"; ab.className="btn small"; ab.textContent="שבץ";
         ab.addEventListener("click", function(){ if(sel.value) adminAssign(selectedDay,g.id,sel.value); });
         row.appendChild(sel); row.appendChild(ab); card.appendChild(row);
@@ -494,6 +498,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     if(day < todayKey){ toast("היום הזה כבר עבר"); return; }
     var v = validEntries();
     var cur = (v.groups[day+"|"+g]||[]).filter(function(e){return e._valid;});
+    if(!eligible(garmentById(g)||{}, me)){ toast("הבגד הזה לא שייך לקבוצה שלך"); return; }
     if(cur.length>=capOf(g)){ toast("הבגד כבר מלא ביום הזה"); return; }
     var gg=garments.filter(function(x){return x.id===g;})[0];
     if(gg && gg.quota && quotaUsed(v,gg,day,true)>=gg.quota){ toast("הגעת למכסה האישית שלך בבגד הזה"); return; }
@@ -514,11 +519,13 @@ h1,h2,h3{margin:0;text-wrap:balance}
     return Promise.all([
       db.from("shlish_members").select("name,ts").order("ts"),
       db.from("shlish_signups").select("day,garment,name,ts"),
-      db.from("shlish_garments").select("id,name,cap,color_idx,sort,quota,quota_period").order("sort")
+      db.from("shlish_garments").select("id,name,cap,color_idx,sort,quota,quota_period,group_id").order("sort"),
+      db.from("shlish_groups").select("id,name,ts").order("ts"),
+      db.from("shlish_group_members").select("group_id,name")
     ]).then(function(res){
       var mr=res[0], sr=res[1], gr=res[2];
-      if(mr.error || sr.error || gr.error){ $("status").classList.remove("hidden"); $("status").textContent="לא הצלחתי לקרוא את השיבוצים. בדוק חיבור לאינטרנט."; return; }
-      members = mr.data||[]; membersLoaded = true; garments = gr.data||[];
+      if(mr.error || sr.error || gr.error || res[3].error || res[4].error){ $("status").classList.remove("hidden"); $("status").textContent="לא הצלחתי לקרוא את השיבוצים. בדוק חיבור לאינטרנט."; return; }
+      members = mr.data||[]; membersLoaded = true; garments = gr.data||[]; groups = res[3].data||[]; gmembers = res[4].data||[];
       signups = (sr.data||[]).map(function(x){return {day:x.day,garment:x.garment,name:x.name,ts:Number(x.ts)};});
       loaded = true; clearTimeout(timer);
       $("status").classList.add("hidden");
@@ -550,7 +557,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
     else hint.textContent = members.length+" בחבורה. לחץ על השם שלך כדי להיכנס.";
   }
 
-  var MSG = {bad_password:"סיסמה שגויה.", locked:"יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.", too_short:"הסיסמה קצרה מדי (לפחות 6 תווים).", bad_name:"השם חייב להכיל 2 עד 30 תווים (לחבר: עד 20).", already_set:"כבר הוגדרה סיסמה. רענן את הדף.", not_set:"עדיין לא הוגדרה סיסמה.", garment_full:"הבגד מלא ביום הזה.", day_past:"אי אפשר לשנות יום שעבר.", bad_cap:"מספר המקומות חייב להיות בין 1 ל־9.", too_many_garments:"אפשר עד 8 בגדים.", name_exists:"כבר יש בגד בשם הזה.", cap_below_count:"יש יום שבו כבר רשומים יותר אנשים. הסר אנשים קודם.", last_garment:"אי אפשר למחוק את הבגד האחרון.", no_such_member:"השם לא ברשימה.", bad_garment:"הבגד לא קיים.", bad_quota:"המכסה האישית לא תקינה.", quota_reached:"הגעת למכסה האישית בבגד הזה.", error:"הפעולה נכשלה, נסה שוב."};
+  var MSG = {bad_password:"סיסמה שגויה.", locked:"יותר מדי ניסיונות. נסה שוב בעוד 10 דקות.", too_short:"הסיסמה קצרה מדי (לפחות 6 תווים).", bad_name:"השם חייב להכיל 2 עד 30 תווים (לחבר: עד 20).", already_set:"כבר הוגדרה סיסמה. רענן את הדף.", not_set:"עדיין לא הוגדרה סיסמה.", garment_full:"הבגד מלא ביום הזה.", day_past:"אי אפשר לשנות יום שעבר.", bad_cap:"מספר המקומות חייב להיות בין 1 ל־9.", too_many_garments:"אפשר עד 8 בגדים.", name_exists:"כבר יש בגד בשם הזה.", cap_below_count:"יש יום שבו כבר רשומים יותר אנשים. הסר אנשים קודם.", last_garment:"אי אפשר למחוק את הבגד האחרון.", no_such_member:"השם לא ברשימה.", bad_garment:"הבגד לא קיים.", bad_quota:"המכסה האישית לא תקינה.", quota_reached:"הגעת למכסה האישית בבגד הזה.", not_in_group:"הבגד הזה לא שייך לקבוצה שלך.", bad_group:"הקבוצה לא קיימת.", too_many_groups:"אפשר עד 20 קבוצות.", error:"הפעולה נכשלה, נסה שוב."};
   function rpc(fn, args){
     return db.rpc(fn, args).then(function(r){
       if(r.error) return "error";
@@ -642,10 +649,16 @@ h1,h2,h3{margin:0;text-wrap:balance}
         for(var qn=1;qn<=7;qn++){ var qo=el("option",{value:""+qn,text:qn+" פעמים לאדם"}); if(g.quota===qn) qo.setAttribute("selected","selected"); qs.appendChild(qo); }
         var ps=el("select",{"aria-label":"תקופת המכסה"});
         ps.appendChild(el("option",{value:"week",text:"בשבוע"})); var pmo=el("option",{value:"month",text:"בחודש"}); if(g.quota_period==="month") pmo.setAttribute("selected","selected"); ps.appendChild(pmo);
+        var gs=el("select",{"aria-label":"מי יכול להירשם"});
+        gs.appendChild(el("option",{value:"",text:"כל החברים"}));
+        groups.forEach(function(gr){ var o=el("option",{value:gr.id,text:"קבוצה: "+gr.name}); if(g.group_id===gr.id) o.setAttribute("selected","selected"); gs.appendChild(o); });
         var sv=el("button",{type:"button","class":"btn small",text:"שמור"});
         sv.addEventListener("click", function(){
           err.textContent=""; sv.disabled=true;
           rpc("shlish_admin_garment_update",{p_pass:adminPass,p_id:g.id,p_name:nm.value,p_cap:3,p_quota:qs.value?parseInt(qs.value,10):null,p_period:ps.value}).then(function(r){
+            if(r!=="ok") return r;
+            return rpc("shlish_admin_garment_group",{p_pass:adminPass,p_id:g.id,p_group:gs.value||null});
+          }).then(function(r){
             sv.disabled=false; err.textContent = r==="ok" ? "נשמר." : (MSG[r]||MSG.error); refetch();
           });
         });
@@ -661,6 +674,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
         var dot=el("i",{"class":"c"+g.color_idx,style:"width:12px;height:12px;border-radius:50%;display:inline-block;flex:none"});
         box.appendChild(el("div",{"class":"row"},[dot,nm,sv,rm]));
         box.appendChild(el("div",{"class":"row"},[el("span",{"class":"hint",text:"מכסה אישית:"}),qs,ps]));
+        box.appendChild(el("div",{"class":"row"},[el("span",{"class":"hint",text:"מי יכול:"}),gs]));
       });
       var gn=el("input",{type:"text",maxlength:"30",placeholder:"בגד חדש, למשל: חולצת פורים","aria-label":"שם בגד חדש","class":"grow"});
       var gq=el("select",{"aria-label":"מכסה אישית לבגד חדש"});
@@ -680,6 +694,58 @@ h1,h2,h3{margin:0;text-wrap:balance}
       box.appendChild(el("div",{"class":"row"},[gn]));
       box.appendChild(el("div",{"class":"row"},[gq,gp,ga]));
       box.appendChild(el("p",{"class":"hint",text:"המספר הוא כמה אנשים יכולים ללבוש את הבגד באותו יום. מכסה אישית היא כמה פעמים כל אדם יכול ללבוש אותו (השבוע מתחיל ביום ראשון). שיבוץ על ידי מנהל לא נחסם במכסה. אי אפשר להוריד אותו מתחת למספר הרשומים הגבוה ביותר שיש כבר ביום כלשהו."}));
+
+      /* קבוצות */
+      box.appendChild(el("h4",{text:"קבוצות"}));
+      box.appendChild(el("p",{"class":"hint",text:"בגד ששייך לקבוצה פתוח להרשמה רק לחברי הקבוצה, והמגבלה בו היא שליש מהקבוצה. בגד בלי קבוצה פתוח לכולם."}));
+      groups.forEach(function(gr){
+        var open = gOpen===gr.id;
+        var cur = gDraft[gr.id] || (gDraft[gr.id] = groupNames(gr.id));
+        var tg=el("button",{type:"button","class":"btn small out",text:(open?"סגור: ":"ערוך: ")+gr.name+" ("+cur.length+")"});
+        tg.addEventListener("click", function(){ gOpen = open ? null : gr.id; if(open) delete gDraft[gr.id]; renderAdmin(); });
+        var grm=el("button",{type:"button","class":"btn small out",text:askDel==="p:"+gr.id?"בטוח? הסר":"הסר"});
+        if(askDel==="p:"+gr.id) grm.classList.add("ask");
+        grm.addEventListener("click", function(){
+          if(askDel!=="p:"+gr.id){ askDel="p:"+gr.id; renderAdmin(); return; }
+          askDel=null; grm.disabled=true;
+          rpc("shlish_admin_group_remove",{p_pass:adminPass,p_id:gr.id}).then(function(r){ if(r!=="ok") err.textContent=MSG[r]||MSG.error; refetch(); });
+        });
+        box.appendChild(el("div",{"class":"row"},[tg,grm]));
+        if(open){
+          var wrap=el("div",{"class":"row"},[]);
+          members.forEach(function(m){
+            var cb=el("input",{type:"checkbox"}); cb.checked = cur.indexOf(m.name)>=0;
+            cb.addEventListener("change", function(){
+              var a=gDraft[gr.id]; var i=a.indexOf(m.name);
+              if(cb.checked && i<0) a.push(m.name); if(!cb.checked && i>=0) a.splice(i,1);
+            });
+            var lb=el("label",{style:"display:inline-flex;gap:4px;align-items:center;padding:2px 8px;border:1px solid var(--line,#ccc);border-radius:14px"},[cb,document.createTextNode(m.name)]);
+            wrap.appendChild(lb);
+          });
+          box.appendChild(wrap);
+          var gsv=el("button",{type:"button","class":"btn small",text:"שמור חברי קבוצה"});
+          gsv.addEventListener("click", function(){
+            err.textContent=""; gsv.disabled=true;
+            rpc("shlish_admin_group_set",{p_pass:adminPass,p_id:gr.id,p_names:gDraft[gr.id]}).then(function(r){
+              gsv.disabled=false;
+              if(r==="ok"){ err.textContent="נשמר."; delete gDraft[gr.id]; gOpen=null; } else err.textContent=MSG[r]||MSG.error;
+              refetch();
+            });
+          });
+          box.appendChild(el("div",{"class":"row"},[gsv]));
+        }
+      });
+      var pn=el("input",{type:"text",maxlength:"30",placeholder:"קבוצה חדשה, למשל: כיתה א","aria-label":"שם קבוצה חדשה","class":"grow"});
+      var pa=el("button",{type:"button","class":"btn small",text:"הוסף קבוצה"});
+      pa.addEventListener("click", function(){
+        var n=pn.value.replace(/\s+/g," ").trim(); if(!n) return;
+        err.textContent=""; pa.disabled=true;
+        rpc("shlish_admin_group_add",{p_pass:adminPass,p_name:n}).then(function(r){
+          pa.disabled=false;
+          if(r==="ok"){ pn.value=""; refetch(); } else err.textContent=MSG[r]||MSG.error;
+        });
+      });
+      box.appendChild(el("div",{"class":"row"},[pn,pa]));
 
       /* חברים */
       box.appendChild(el("h4",{text:"חברים"}));
@@ -762,6 +828,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
     refetch();
     db.channel("shlish").on("postgres_changes",{event:"*",schema:"public",table:"shlish_signups"},refetch)
       .on("postgres_changes",{event:"*",schema:"public",table:"shlish_members"},refetch)
+      .on("postgres_changes",{event:"*",schema:"public",table:"shlish_groups"},refetch)
+      .on("postgres_changes",{event:"*",schema:"public",table:"shlish_group_members"},refetch)
       .on("postgres_changes",{event:"*",schema:"public",table:"shlish_garments"},refetch).subscribe();
     setInterval(refetch, 20000);
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) refetch(); });
