@@ -262,3 +262,7 @@ grant execute on function public.shlish_admin_unassign(text,date,text,text) to a
 
 -- realtime updates for the site
 alter publication supabase_realtime add table public.shlish_members, public.shlish_signups, public.shlish_garments;
+
+-- 2026-12-17: member limit removed; garment capacity = floor(members/3), min 1.
+-- See shlish_third_cap() and shlish_check_signup() on the live DB (trigger shlish_members_cap dropped,
+-- shlish_admin_add has no limit, garments.cap is legacy/ignored). The earlier ">= 40" checks above are obsolete.
